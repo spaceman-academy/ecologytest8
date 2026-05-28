@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Super Continent Test 8 — Ecological Principles — Unit 10 | Spaceman Academy</title>
+<script src="testCodes_Test7.js">
+
+// ── ANSWER REVIEW (post-submission) ──────────────────────
+function buildReview() {
+  const container = document.getElementById('review-container');
+  if (!container) return;
+  let html_out = '';
+  SECTIONS.forEach((sec, si) => {
+    html_out += \`<div class="rv-section-hdr">\${sec.name} — \${sec.qs.length} Questions</div>\`;
+    sec.qs.forEach((q, qi) => {
+      const st = states[si][qi];
+      const sel = st.sel;
+      const correct = q.a;
+      const isCorrect = sel === correct;
+      const isSkipped = sel === null;
+      let statusCls = isSkipped ? 'rv-skipped' : (isCorrect ? 'rv-correct' : 'rv-wrong');
+      let statusLabel = isSkipped ? 'Not Attempted' : (isCorrect ? 'Correct ✓' : 'Incorrect ✗');
+      // Build options
+      let opts_html = '';
+      q.o.forEach((opt, oi) => {
+        let cls = 'rv-opt';
+        if (oi === correct) cls += ' rv-opt-correct';
+        if (oi === sel && sel !== correct) cls += ' rv-opt-selected-wrong';
+        if (oi === sel && sel === correct) cls += ' rv-opt-selected-right';
+        const label = 'ABCD'[oi];
+        opts_html += \`<div class="\${cls}"><span class="rv-opt-key">\${label}</span><span>\${opt}</span></div>\`;
+      });
+      html_out += \`
+        <div class="rv-card \${statusCls}">
+          <div class="rv-q-meta">
+            <span class="rv-qnum">\${sec.name} — Q\${qi+1}</span>
+            <span class="rv-status">\${statusLabel}</span>
+          </div>
+          <div class="rv-q-text">\${q.t}</div>
+          <div class="rv-opts">\${opts_html}</div>
+          <div class="rv-explanation">
+            <div class="rv-exp-title">Correct Answer: \${'ABCD'[correct]}</div>
+            <div class="rv-exp-body">\${q.exp}</div>
+            <div class="rv-why-title">Why other options are wrong:</div>
+            <div class="rv-why-body">\${q.why}</div>
+          </div>
+        </div>\`;
+    });
+  });
+  container.innerHTML = html_out;
+}
+
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --navy:#1a2340;--navy2:#0f1628;--amber:#e8c34a;--amber2:#f0d060;
+  --green:#1a7a3c;--red:#d84c3b;--purple:#7b3fa0;
+  --bg:#f4f5f7;--bg2:#ffffff;--border:#dde1ea;
+  --txt:#1a2340;--txt2:#5a6178;--txt3:#8892a4;
+}
+body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;}
+
+/* ── LANDING SCREEN ── */
+#screen-landing{
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:var(--navy2);color:#fff;padding:40px 20px;text-align:center;
+}
+.brand-logo{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--amber);font-family:'DM Mono',monospace;margin-bottom:24px;opacity:.8;}
+.landing-title{font-size:clamp(22px,4vw,36px);font-weight:700;line-height:1.25;margin-bottom:8px;}
+.landing-sub{font-size:14px;color:rgba(255,255,255,.55);font-family:'DM Mono',monospace;margin-bottom:40px;letter-spacing:.04em;}
+.info-cards{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-bottom:40px;}
+.ic{background:rgba(255,255,255,.06);border:0.5px solid rgba(255,255,255,.12);border-radius:12px;padding:18px 24px;min-width:140px;}
+.ic-val{font-size:26px;font-weight:700;color:var(--amber);}
+.ic-lbl{font-size:11px;color:rgba(255,255,255,.5);margin-top:4px;font-family:'DM Mono',monospace;letter-spacing:.06em;}
+.instructions{background:rgba(255,255,255,.04);border:0.5px solid rgba(255,255,255,.1);border-radius:12px;padding:24px;max-width:600px;text-align:left;margin-bottom:36px;}
+.instructions h3{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--amber);margin-bottom:14px;font-family:'DM Mono',monospace;}
+.inst-row{display:flex;gap:12px;font-size:13px;color:rgba(255,255,255,.7);margin-bottom:10px;line-height:1.5;}
+.inst-dot{width:6px;height:6px;border-radius:50%;background:var(--amber);flex-shrink:0;margin-top:6px;}
+.start-btn{background:var(--amber);color:var(--navy2);font-size:15px;font-weight:700;padding:14px 48px;border:none;border-radius:8px;cursor:pointer;font-family:'Sora',sans-serif;letter-spacing:.03em;transition:transform .15s,box-shadow .15s;}
+.start-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(232,195,74,.3);}
+
+/* ── EXAM SCREEN ── */
+#screen-exam{display:none;flex-direction:column;height:100vh;overflow:hidden;}
+.topbar{background:var(--navy2);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:0 20px;height:52px;flex-shrink:0;}
+.topbar-left{display:flex;align-items:center;gap:14px;}
+.tb-brand{font-size:11px;letter-spacing:.12em;color:var(--amber);font-family:'DM Mono',monospace;}
+.tb-exam{font-size:13px;font-weight:500;}
+.tb-cand{font-size:11px;color:rgba(255,255,255,.5);font-family:'DM Mono',monospace;}
+.timer-wrap{display:flex;align-items:center;gap:10px;}
+.timer-lbl{font-size:11px;color:rgba(255,255,255,.5);}
+.timer-box{background:var(--amber);color:var(--navy2);font-size:14px;font-weight:700;padding:5px 14px;border-radius:6px;font-family:'DM Mono',monospace;min-width:86px;text-align:center;}
+.timer-box.warn{background:#e8453c;color:#fff;}
+.pbar-wrap{height:3px;background:rgba(255,255,255,.1);flex-shrink:0;}
+.pbar{height:3px;background:var(--amber);transition:width .4s;}
+
+/* Section tabs */
+.stabs{display:flex;background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0;}
+.stab{display:flex;align-items:center;gap:8px;padding:10px 20px;font-size:13px;cursor:pointer;color:var(--txt2);border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap;}
+.stab:hover{color:var(--txt);}
+.stab.active{color:var(--navy);font-weight:600;border-bottom-color:var(--amber);}
+.stab-badge{font-size:10px;background:var(--bg);padding:2px 7px;border-radius:10px;font-family:'DM Mono',monospace;color:var(--txt3);}
+.stab.active .stab-badge{background:var(--navy);color:#fff;}
+
+/* Main layout */
+.exam-main{display:flex;flex:1;overflow:hidden;}
+
+/* Question panel */
+.qpanel{flex:1;padding:22px 28px;overflow-y:auto;display:flex;flex-direction:column;gap:16px;}
+.qmeta{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;}
+.qnum-tag{font-size:12px;font-weight:500;color:var(--txt2);}
+.qnum-tag span{color:var(--navy);font-weight:600;}
+.marks-tags{display:flex;gap:6px;flex-wrap:wrap;}
+.mtag{font-size:11px;padding:3px 10px;border-radius:12px;font-family:'DM Mono',monospace;font-weight:500;}
+.mtag-pos{background:#e8f4eb;color:var(--green);}
+.mtag-neg{background:#fdecea;color:var(--red);}
+.mtag-mrk{background:#f3ecfa;color:var(--purple);}
+.qtxt{font-size:15px;line-height:1.8;color:var(--txt);white-space:pre-line;}
+.opts{display:flex;flex-direction:column;gap:9px;}
+.opt{display:flex;align-items:flex-start;gap:12px;padding:11px 16px;border:1px solid var(--border);border-radius:10px;cursor:pointer;font-size:14px;color:var(--txt);transition:all .12s;line-height:1.6;background:var(--bg2);}
+.opt:hover{border-color:#b0b8cc;background:#f8f9fb;}
+.opt.sel{border-color:var(--navy);background:#edf0fa;color:var(--navy);}
+.okey{width:24px;height:24px;min-width:24px;border-radius:50%;border:1.5px solid #c0c8d8;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0;margin-top:1px;transition:all .12s;}
+.opt.sel .okey{background:var(--navy);color:#fff;border-color:var(--navy);}
+.qactions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding-top:14px;border-top:1px solid var(--border);}
+.qbtn{padding:8px 18px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;border:1px solid;font-family:'Sora',sans-serif;transition:all .12s;}
+.qbtn-save{background:var(--navy);color:#fff;border-color:var(--navy);}
+.qbtn-save:hover{background:#0f1628;}
+.qbtn-mark{background:var(--purple);color:#fff;border-color:var(--purple);}
+.qbtn-clr{background:transparent;color:var(--txt2);border-color:var(--border);}
+.qbtn-clr:hover{border-color:#b0b8cc;color:var(--txt);}
+.qbtn-prev{background:transparent;color:var(--navy);border-color:var(--navy);}
+.qbtn-next{background:var(--amber);color:var(--navy);border-color:var(--amber);font-weight:700;margin-left:auto;}
+.qbtn-submit{background:var(--red);color:#fff;border-color:var(--red);font-weight:700;margin-left:auto;}
+
+/* Sidebar */
+.sidebar{width:230px;border-left:1px solid var(--border);background:var(--bg2);display:flex;flex-direction:column;overflow-y:auto;flex-shrink:0;}
+.sb-section{padding:16px;border-bottom:1px solid var(--border);}
+.sb-title{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--txt3);font-family:'DM Mono',monospace;margin-bottom:12px;}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.stat-box{background:var(--bg);border-radius:8px;padding:10px;text-align:center;}
+.stat-num{font-size:18px;font-weight:700;}
+.stat-lbl{font-size:10px;color:var(--txt3);margin-top:2px;font-family:'DM Mono',monospace;}
+.legend{display:flex;flex-direction:column;gap:6px;}
+.leg-row{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--txt2);}
+.leg-dot{width:16px;height:16px;border-radius:4px;flex-shrink:0;}
+.palette-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;}
+.pcell{width:34px;height:30px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;cursor:pointer;font-family:'DM Mono',monospace;transition:opacity .1s;}
+.pcell:hover{opacity:.8;}
+.pc-unv{background:#e8eaf0;color:var(--txt3);}
+.pc-vis{background:#fff;color:var(--txt);border:1px solid var(--border);}
+.pc-ans{background:var(--green);color:#fff;}
+.pc-mrk{background:var(--purple);color:#fff;}
+.pc-cur{background:var(--navy);color:#fff;}
+.overall-score{padding:14px 16px;background:var(--navy2);margin:12px 16px;border-radius:10px;color:#fff;}
+.os-lbl{font-size:10px;color:rgba(255,255,255,.5);font-family:'DM Mono',monospace;letter-spacing:.08em;}
+.os-val{font-size:22px;font-weight:700;color:var(--amber);margin-top:2px;}
+.os-sub{font-size:11px;color:rgba(255,255,255,.4);font-family:'DM Mono',monospace;}
+.submit-btn{margin:0 16px 16px;padding:10px;background:var(--red);color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Sora',sans-serif;transition:opacity .15s;}
+.submit-btn:hover{opacity:.9;}
+
+/* ── RESULT SCREEN ── */
+#screen-result{display:none;min-height:100vh;background:var(--bg);padding:0;}
+.result-header{background:var(--navy2);color:#fff;padding:24px 32px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;}
+.result-header h1{font-size:20px;font-weight:700;}
+.result-header p{font-size:12px;color:rgba(255,255,255,.5);font-family:'DM Mono',monospace;margin-top:4px;}
+.result-body{padding:32px;max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:28px;}
+.score-hero{background:var(--navy2);border-radius:16px;padding:32px;display:flex;justify-content:space-around;flex-wrap:wrap;gap:20px;text-align:center;}
+.sh-item .sh-val{font-size:38px;font-weight:700;color:var(--amber);}
+.sh-item .sh-lbl{font-size:12px;color:rgba(255,255,255,.5);font-family:'DM Mono',monospace;margin-top:4px;}
+.section-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;}
+.sr-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px;}
+.sr-card h3{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--txt3);font-family:'DM Mono',monospace;margin-bottom:14px;}
+.sr-row{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:0.5px solid var(--border);}
+.sr-row:last-child{border-bottom:none;font-weight:600;color:var(--navy);font-size:14px;}
+.result-actions{display:flex;gap:12px;flex-wrap:wrap;}
+.ra-btn{padding:12px 28px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;font-family:'Sora',sans-serif;border:1px solid;}
+.ra-primary{background:var(--navy);color:#fff;border-color:var(--navy);}
+.ra-secondary{background:transparent;color:var(--navy);border-color:var(--navy);}
+
+/* ── LOGIN SCREEN ── */
+#screen-login{display:none;min-height:100vh;flex-direction:column;align-items:center;justify-content:center;background:#0f1628;padding:40px 20px;}
+#screen-login.active{display:flex;}
+.login-brand{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#e8c34a;font-family:'DM Mono',monospace;margin-bottom:20px;opacity:.8;}
+.login-title{font-size:clamp(20px,3.5vw,32px);font-weight:700;color:#fff;text-align:center;line-height:1.3;margin-bottom:6px;}
+.login-sub{font-size:13px;color:rgba(255,255,255,.45);font-family:'DM Mono',monospace;margin-bottom:32px;text-align:center;}
+.login-card{background:rgba(255,255,255,.06);border:0.5px solid rgba(255,255,255,.12);border-radius:16px;padding:32px;width:100%;max-width:400px;}
+.login-card h2{font-size:16px;font-weight:600;color:#fff;margin-bottom:20px;}
+.lfield{display:flex;flex-direction:column;gap:6px;margin-bottom:16px;}
+.lfield label{font-size:11px;color:rgba(255,255,255,.55);font-family:'DM Mono',monospace;letter-spacing:.06em;}
+.lfield input{background:rgba(255,255,255,.08);border:0.5px solid rgba(255,255,255,.15);border-radius:8px;padding:11px 14px;font-size:14px;color:#fff;font-family:'Sora',sans-serif;outline:none;transition:border .15s;}
+.lfield input:focus{border-color:#e8c34a;}
+.lfield input::placeholder{color:rgba(255,255,255,.2);}
+.login-err{font-size:12px;color:#f87171;font-family:'DM Mono',monospace;min-height:16px;margin-bottom:8px;}
+.login-btn{width:100%;padding:13px;background:#e8c34a;color:#0f1628;font-size:14px;font-weight:700;border:none;border-radius:8px;cursor:pointer;font-family:'Sora',sans-serif;transition:opacity .15s;}
+.login-btn:hover{opacity:.9;}
+/* ── WELCOME NAME ── */
+.landing-welcome{font-size:14px;color:#e8c34a;font-family:'DM Mono',monospace;margin-bottom:6px;text-align:center;letter-spacing:.04em;}
+/* ── VIOLATION BADGE ── */
+.vio-badge{font-size:11px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.6);padding:4px 10px;border-radius:12px;font-family:'DM Mono',monospace;}
+.vio-badge.warn{background:rgba(216,76,59,.25);color:#f87171;}
+/* ── ATTEMPT BARS ── */
+.attempt-bars{display:flex;flex-direction:column;gap:7px;}
+.ab-row{display:flex;flex-direction:column;gap:3px;}
+.ab-label{display:flex;justify-content:space-between;font-size:11px;color:#5a6178;}
+.ab-track{height:5px;background:#eaedf2;border-radius:3px;overflow:hidden;}
+.ab-fill{height:100%;background:#e8c34a;border-radius:3px;transition:width .3s;}
+.ab-fill.full{background:#d84c3b;}
+/* ── LIMIT MESSAGE ── */
+.limit-msg{font-size:13px;color:#856404;background:#fff3cd;border:1px solid #ffc107;border-radius:8px;padding:10px 14px;font-family:'DM Mono',monospace;}
+/* ── BLOCKED OPT ── */
+.opt.blocked{cursor:not-allowed;opacity:.5;}
+.opt.blocked:hover{background:#fff;border-color:#dde1ea;}
+/* ── SYNC STATUS ── */
+.sync-status{font-size:11px;font-family:'DM Mono',monospace;padding:7px 14px;border-radius:8px;}
+.sync-ok{background:#e8f4eb;color:#1a7a3c;}
+.sync-fail{background:#fdecea;color:#d84c3b;}
+/* ── WARNING POPUP ── */
+#warning-overlay{display:none;position:fixed;inset:0;background:rgba(10,14,28,.78);z-index:9999;align-items:center;justify-content:center;}
+#warning-overlay.show{display:flex;}
+.warning-box{background:#fff;border-radius:14px;padding:28px 32px;max-width:420px;width:90%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4);}
+.warning-icon{font-size:36px;margin-bottom:12px;}
+.warning-title{font-size:17px;font-weight:700;color:#1a2340;margin-bottom:8px;}
+.warning-msg{font-size:13px;color:#5a6178;line-height:1.6;margin-bottom:6px;}
+.warning-count{font-size:12px;color:#d84c3b;font-family:'DM Mono',monospace;margin-bottom:18px;}
+.warning-btn{background:#1a2340;color:#fff;border:none;border-radius:8px;padding:10px 28px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Sora',sans-serif;}
+/* ── ALERT MODAL ── */
+#alert-overlay{display:none;position:fixed;inset:0;background:rgba(10,14,28,.82);z-index:10000;align-items:center;justify-content:center;}
+#alert-overlay.show{display:flex;}
+.alert-box{background:#fff;border-radius:14px;padding:28px 32px;max-width:400px;width:90%;text-align:center;}
+.alert-box p{font-size:14px;color:#1a2340;line-height:1.6;margin-bottom:18px;}
+.alert-btn{background:#d84c3b;color:#fff;border:none;border-radius:8px;padding:10px 28px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Sora',sans-serif;}
+/* ── RESULT CARDS ── */
+.vio-card{background:#fef2f2;border:1px solid #fecaca;border-radius:12px;padding:18px;}
+.vio-card h3{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#d84c3b;font-family:'DM Mono',monospace;margin-bottom:12px;}
+.analysis-card{background:#fff;border:1px solid #dde1ea;border-radius:12px;padding:18px;}
+.analysis-card h3{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#8892a4;font-family:'DM Mono',monospace;margin-bottom:12px;}
+.analysis-card p{font-size:13px;color:#5a6178;line-height:1.65;margin-bottom:8px;}
+/* ── DISABLE SELECTION ── */
+body{user-select:none;-webkit-user-select:none;-moz-user-select:none;}
+
+.rc{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:18px;}
+.rc h3{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--txt3);font-family:'DM Mono',monospace;margin-bottom:12px;}
+.rc-row{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:0.5px solid var(--border);}
+.rc-row:last-child{border-bottom:none;font-weight:600;color:var(--navy);font-size:14px;padding-top:8px;}
+
+/* ── WATERMARK ── */
+.wm-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  overflow: hidden;
+}
+.wm-row {
+  display: flex;
+  white-space: nowrap;
+  opacity: 0.055;
+  gap: 80px;
+  margin-bottom: 90px;
+  transform: rotate(-30deg);
+  transform-origin: left center;
+}
+.wm-row span {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1a2340;
+  font-family: 'Sora', sans-serif;
+  letter-spacing: 0.06em;
+  user-select: none;
+}
+#screen-exam::after {
+  content: "SPACEMAN ACADEMY · spacemanacademy.com · CONFIDENTIAL";
+  position: fixed;
+  bottom: 8px;
+  right: 14px;
+  font-size: 10px;
+  color: rgba(26,35,64,0.22);
+  pointer-events: none;
+  z-index: 3;
+  font-family: 'DM Mono', monospace;
+  letter-spacing: 0.06em;
+  user-select: none;
+}
+
+
+/* ── ANSWER REVIEW PANEL ── */
+#review-section {
+  margin-top: 40px;
+  border-top: 2px solid var(--amber);
+  padding-top: 32px;
+}
+.rv-header {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 8px;
+}
+.rv-subhdr {
+  font-size: 13px;
+  color: var(--txt2);
+  margin-bottom: 28px;
+  font-family: 'DM Mono', monospace;
+}
+.rv-section-hdr {
+  background: var(--navy2);
+  color: var(--amber);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  padding: 10px 16px;
+  border-radius: 8px;
+  margin: 24px 0 12px;
+  font-family: 'DM Mono', monospace;
+}
+.rv-card {
+  background: #fff;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 16px;
+  border-left: 5px solid var(--border);
+}
+.rv-card.rv-correct  { border-left-color: var(--green); }
+.rv-card.rv-wrong    { border-left-color: var(--red); }
+.rv-card.rv-skipped  { border-left-color: #aab0c0; }
+.rv-q-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.rv-qnum {
+  font-size: 11px;
+  font-family: 'DM Mono', monospace;
+  color: var(--txt3);
+  letter-spacing: .06em;
+}
+.rv-status {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+.rv-correct .rv-status  { background: #e6f4ec; color: var(--green); }
+.rv-wrong   .rv-status  { background: #fdecea; color: var(--red); }
+.rv-skipped .rv-status  { background: #f0f1f3; color: var(--txt3); }
+.rv-q-text {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--navy);
+  line-height: 1.6;
+  margin-bottom: 14px;
+  white-space: pre-line;
+}
+.rv-opts { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+.rv-opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  padding: 8px 12px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  color: var(--txt2);
+}
+.rv-opt-correct {
+  background: #e6f4ec;
+  border-color: var(--green);
+  color: var(--green);
+  font-weight: 600;
+}
+.rv-opt-selected-wrong {
+  background: #fdecea;
+  border-color: var(--red);
+  color: var(--red);
+  font-weight: 600;
+}
+.rv-opt-selected-right {
+  background: #e6f4ec;
+  border-color: var(--green);
+  color: var(--green);
+  font-weight: 700;
+}
+.rv-opt-key {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  min-width: 18px;
+}
+.rv-explanation {
+  background: var(--bg);
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin-top: 4px;
+}
+.rv-exp-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--green);
+  font-family: 'DM Mono', monospace;
+  margin-bottom: 6px;
+  letter-spacing: .04em;
+}
+.rv-exp-body {
+  font-size: 13px;
+  color: var(--txt);
+  line-height: 1.65;
+  margin-bottom: 10px;
+}
+.rv-why-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--txt2);
+  font-family: 'DM Mono', monospace;
+  margin-bottom: 5px;
+  letter-spacing: .04em;
+}
+.rv-why-body {
+  font-size: 13px;
+  color: var(--txt2);
+  line-height: 1.65;
+}
+
+
+.qbtn-move {
+  background: var(--amber);
+  color: var(--navy2);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+.qbtn-move:hover {
+  background: var(--amber2);
+  transform: translateY(-1px);
+}
+
+</style>
+</head>
+<body>
+
+
+<!-- ═══════════ LOGIN SCREEN ═══════════ -->
+<div id="screen-login" class="screen active">
+  <div class="login-brand">Spaceman Academy for Life Sciences</div>
+  <div class="login-title">Super Continent Test 8<br>Ecological Principles — Unit 10</div>
+  <div class="login-sub">2026 Batch &nbsp;·&nbsp; Secure Exam Portal</div>
+  <div class="login-card">
+    <h2>Candidate Login</h2>
+    <div class="lfield">
+      <label>FULL NAME</label>
+      <input type="text" id="inp-name" placeholder="Enter your full name" autocomplete="off">
+    </div>
+    <div class="lfield">
+      <label>TEST CODE</label>
+      <input type="text" id="inp-code" placeholder="Enter your test code" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="login-err" id="login-err"></div>
+    <button class="login-btn" onclick="doLogin()">Verify &amp; Continue →</button>
+  </div>
+</div>
+
+<!-- LANDING -->
+<div id="screen-landing" style="display:none;flex-direction:column;align-items:center;justify-content:center;">
+  <div class="brand-logo">Spaceman Academy for Life Sciences</div>
+  <div class="landing-welcome" id="welcome-name"></div>
+  <div class="landing-title">Super Continent Test 8<br>Ecological Principles — Unit 10</div>
+  <div class="landing-sub">60 Questions &nbsp;·&nbsp; 50 Minutes &nbsp;·&nbsp; Ecological Principles</div>
+  <div class="info-cards">
+    <div class="ic"><div class="ic-val">25</div><div class="ic-lbl">Part B Questions</div></div>
+    <div class="ic"><div class="ic-val">35</div><div class="ic-lbl">Part C Questions</div></div>
+    <div class="ic"><div class="ic-val">190</div><div class="ic-lbl">Max Score</div></div>
+    <div class="ic"><div class="ic-val">50</div><div class="ic-lbl">Minutes</div></div>
+  </div>
+  <div class="instructions">
+    <h3>Instructions</h3>
+    <div class="inst-row"><div class="inst-dot"></div><div class="inst-row"><div class="inst-dot"></div><span>Part B: +2 for correct, −0.5 for wrong. Attempt any 35 out of 50.</span></div>
+    <div class="inst-row"><div class="inst-dot"></div><span>Part C: +4 for correct, −1 for wrong. Attempt any 25 out of 75.</span></div>
+    <div class="inst-row"><div class="inst-dot"></div><span>Use "Mark for Review" to flag questions. Navigate freely between all sections.</span></div>
+    <div class="inst-row"><div class="inst-dot"></div><span>Timer runs for 50 minutes. Test auto-submits at 0:00. Click Submit to end the test at any time.</span></div>
+  </div>
+  <button class="start-btn" onclick="startExam()">Start Test →</button>
+</div>
+</div>
+
+<!-- EXAM -->
+<div id="screen-exam">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div>
+        <div class="tb-brand">Spaceman Academy</div>
+        <div class="tb-exam">Super Continent Test 8 — Ecological Principles — Unit 10</div>
+      </div>
+      <div class="tb-cand" id="tb-cand"></div>
+    </div>
+    <div class="timer-wrap">
+      <div class="vio-badge" id="vio-badge">Violations: 0</div>
+      <div class="timer-lbl">Time Left</div>
+      <div class="timer-box" id="timer">03:00:00</div>
+    </div>
+  </div>
+  <div class="pbar-wrap"><div class="pbar" id="pbar" style="width:0%"></div></div>
+  <div class="stabs" id="stabs">
+    <div class="stab active" onclick="switchSection(0)" id="tab0">
+      Part B <span class="stab-badge">25Q · +2/−0.5</span>
+    </div>
+    <div class="stab" onclick="switchSection(1)" id="tab1">
+      Part C <span class="stab-badge">35Q · +4/−1</span>
+    </div>
+  </div>
+  <div class="exam-main">
+    <div class="qpanel" id="qpanel"></div>
+    <div class="sidebar">
+      <div class="sb-section">
+        <div class="sb-title">Overall Progress</div>
+        <div class="stats-grid">
+          <div class="stat-box"><div class="stat-num" id="st-ans" style="color:var(--green)">0</div><div class="stat-lbl">Answered</div></div>
+          <div class="stat-box"><div class="stat-num" id="st-una" style="color:var(--red)">60</div><div class="stat-lbl">Not Ans.</div></div>
+          <div class="stat-box"><div class="stat-num" id="st-mrk" style="color:var(--purple)">0</div><div class="stat-lbl">Marked</div></div>
+          <div class="stat-box"><div class="stat-num" id="st-unv" style="color:var(--txt3)">145</div><div class="stat-lbl">Not Visit.</div></div>
+        </div>
+      </div>
+
+      <div class="sb-section">
+        <div class="sb-title">Attempt Limits</div>
+        <div class="attempt-bars" id="attempt-bars"></div>
+      </div>
+      <div class="sb-section">
+        <div class="sb-title">Legend</div>
+        <div class="legend">
+          <div class="leg-row"><div class="leg-dot" style="background:var(--green)"></div>Answered</div>
+          <div class="leg-row"><div class="leg-dot" style="background:var(--purple)"></div>Marked for review</div>
+          <div class="leg-row"><div class="leg-dot" style="background:#fff;border:1px solid var(--border)"></div>Not answered</div>
+          <div class="leg-row"><div class="leg-dot" style="background:#e8eaf0"></div>Not visited</div>
+          <div class="leg-row"><div class="leg-dot" style="background:var(--navy)"></div>Current</div>
+        </div>
+      </div>
+      <div class="sb-section">
+        <div class="sb-title" id="palette-title">Palette — Part B</div>
+        <div class="palette-grid" id="palette"></div>
+      </div>
+      <button class="submit-btn" onclick="confirmSubmit()">Submit Full Test</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div id="screen-result">
+  <div class="result-header">
+    <div>
+      <h1>Super Continent Test 8 — Ecological Principles — Unit 10 Result</h1>
+      <p id="result-meta">CSIR NET Life Sciences · Spaceman Academy 2026 Batch</p>
+    </div>
+    <div style="font-family:'DM Mono',monospace;font-size:12px;color:rgba(255,255,255,.5)" id="result-time"></div>
+  </div>
+  <div class="result-body">
+    <div class="score-hero" id="score-hero"></div>
+    <div class="section-results" id="section-results"></div>
+    <div class="vio-card" id="vio-results"></div>
+    <div class="analysis-card" id="analysis-card"></div>
+    <div id="sync-status" class="sync-status" style="display:none"></div>
+    <div style="padding:8px 0;">
+      <button onclick="downloadReport()" style="background:#1a2340;color:#fff;border:none;border-radius:8px;padding:12px 28px;font-size:14px;font-weight:600;cursor:pointer;font-family:'Sora',sans-serif;">⬇ Download Report</button>
+    <button onclick="downloadExplanations()" style="margin-left:10px;background:#1a7a3c;color:#fff;border:none;padding:10px 20px;border-radius:8px;cursor:pointer;font-family:'Sora',sans-serif;font-size:13px;font-weight:600;">⬇ Download Q&amp;A with Explanations</button>
+    </div>
+  </div>
+
+
+<!-- ANSWER REVIEW -->
+  <div id="review-section" style="max-width:900px;margin:0 auto;padding:0 20px 60px;">
+    <div class="rv-header">Complete Answer Review</div>
+    <div class="rv-subhdr">All 70 questions — your answers, correct answers, and full explanations</div>
+    <div id="review-container"></div>
+  </div>
+
+<script>
+// ── TEST EXPIRY — blocks access after 24 hours ──────────────
+const TEST_EXPIRY_MS = 1780033731932; // 29 May 2026 05:48 UTC
+
+function checkExpiry() {
+  if (Date.now() > TEST_EXPIRY_MS) {
+    document.body.innerHTML = `
+      <div style="min-height:100vh;background:#0f1628;display:flex;align-items:center;
+        justify-content:center;flex-direction:column;gap:20px;padding:40px;text-align:center;">
+        <div style="font-size:11px;letter-spacing:.18em;color:#e8c34a;
+          font-family:'DM Mono',monospace;opacity:.8;">SPACEMAN ACADEMY FOR LIFE SCIENCES</div>
+        <div style="font-size:28px;font-weight:700;color:#fff;line-height:1.3;">
+          This test has expired</div>
+        <div style="font-size:14px;color:rgba(255,255,255,.5);font-family:'DM Mono',monospace;">
+          Super Continent Test 8 — Ecological Principles — Unit 10<br>
+          Access window closed on 29 May 2026 05:48 UTC</div>
+        <div style="font-size:13px;color:rgba(255,255,255,.35);margin-top:8px;">
+          Contact Spaceman Academy for the next test series.</div>
+      </div>`;
+    return false;
+  }
+  return true;
+}
+
+// Check on load — if expired, checkExpiry() replaces body and stops here
+checkExpiry();
+
+
+// ═══════════════════════════════════════════════════════
+// CANDIDATE STATE
+// ═══════════════════════════════════════════════════════
+let examEndTime = null;
+let candidateName = "";
+let candidateCode = "";
+
+// One submission per code — stored in localStorage
+// ADMIN code "SPACEMAN2026" is exempt and can be used unlimited times
+const ADMIN_CODE = "SPACEMAN2026";
+
+function isAdminCode(code) {
+  return code === ADMIN_CODE;
+}
+
+function isCodeUsed(code) {
+  if (isAdminCode(code)) return false; // Admin always allowed
+  try {
+    const used = JSON.parse(localStorage.getItem("sct_used_codes_t7") || "[]");
+    return used.includes(code);
+  } catch(e) { return false; }
+}
+
+function markCodeUsed(code) {
+  if (isAdminCode(code)) return; // Don't mark admin code as used
+  try {
+    const used = JSON.parse(localStorage.getItem("sct_used_codes_t7") || "[]");
+    if (!used.includes(code)) { used.push(code); localStorage.setItem("sct_used_codes_t7", JSON.stringify(used)); }
+  } catch(e) {}
+}
+
+// Violation tracking
+let violationCount = 0;
+let monitorData = { tabSwitch:0, blur:0, devtools:0, printScreen:0, copy:0 };
+let warningQueue = [];
+let warningOpen = false;
+
+// Attempt limits per section
+const MAX_ATTEMPTS = [15, 35, 25]; // Part A, B, C
+
+// ─── LOGIN ───
+function doLogin() {
+  const name = document.getElementById('inp-name').value.trim();
+  const code = document.getElementById('inp-code').value.trim();
+  const errEl = document.getElementById('login-err');
+  if (!name) { errEl.textContent = "Please enter your full name."; return; }
+  if (!code) { errEl.textContent = "Please enter your test code."; return; }
+  // ADMIN_CODE bypasses testCodes.js validation
+  if (code !== ADMIN_CODE) {
+    const validCodes = (typeof VALID_CODES !== 'undefined') ? VALID_CODES : [];
+    if (validCodes.length > 0 && !validCodes.includes(code)) {
+      errEl.textContent = "Invalid test code. Please check and try again.";
+      return;
+    }
+  }
+  if (isCodeUsed(code)) {
+    errEl.textContent = "This test code has already been used. Each code allows only one submission.";
+    return;
+  }
+  candidateName = name;
+  candidateCode = code;
+  errEl.textContent = "";
+  const wnEl=document.getElementById('welcome-name'); if(wnEl) wnEl.textContent = 'Welcome, ' + name + ' ✦';
+  document.getElementById('screen-login').style.display = 'none';
+  document.getElementById('screen-landing').style.display = 'flex';
+}
+
+// ─── MONITORING ───
+const VIOLATION_MESSAGES = {
+  tabSwitch:   { icon:"🔄", title:"Tab Switch Detected", msg:"You switched tabs. This activity is recorded." },
+  blur:        { icon:"👁", title:"Window Focus Lost", msg:"You moved away from the test window. This activity is recorded." },
+  copy:        { icon:"🚫", title:"Copy Attempt Blocked", msg:"Copying is not allowed during the exam. This attempt has been logged." },
+  printScreen: { icon:"📸", title:"Screenshot Attempt Detected", msg:"Screenshot attempt detected. This is monitored and recorded." },
+  devtools:    { icon:"🔧", title:"Developer Tools Detected", msg:"Developer tools usage detected. This is a serious violation." }
+};
+
+function triggerViolation(type) {
+  const examEl = document.getElementById('screen-exam');
+  const examActive = examEl && (examEl.classList.contains('active') || examEl.style.display === 'flex');
+  if (!examActive) return;
+  violationCount++;
+  monitorData[type]++;
+  const badge = document.getElementById('vio-badge');
+  if (badge) { badge.textContent = 'Violations: ' + violationCount; badge.className = 'vio-badge' + (violationCount >= 2 ? ' warn' : ''); }
+  const info = VIOLATION_MESSAGES[type] || VIOLATION_MESSAGES.blur;
+  showWarningPopup(info, violationCount);
+}
+
+function showWarningPopup(info, count) {
+  if (warningOpen) { warningQueue.push({info, count}); return; }
+  warningOpen = true;
+  const wi=document.getElementById('warn-icon'); if(!wi) return; wi.textContent = info.icon;
+  document.getElementById('warn-title').textContent = info.title;
+  document.getElementById('warn-msg').textContent = info.msg;
+  const cm = "Violation " + count + " recorded. All activity is monitored and reported.";
+  document.getElementById('warn-count').textContent = cm;
+  document.getElementById('warning-overlay').classList.add('show');
+}
+
+function closeWarning() {
+  document.getElementById('warning-overlay').classList.remove('show');
+  warningOpen = false;
+  // Violations are logged and warned — no auto-submit
+  if (warningQueue.length > 0) { const next = warningQueue.shift(); setTimeout(() => showWarningPopup(next.info, next.count), 300); }
+}
+
+function showAlertModal(msg) { document.getElementById('alert-msg').textContent = msg; document.getElementById('alert-overlay').classList.add('show'); }
+function closeAlert() { document.getElementById('alert-overlay').classList.remove('show'); }
+
+function initMonitoring() {
+  document.addEventListener("visibilitychange", () => { if (document.hidden) triggerViolation("tabSwitch"); });
+  window.addEventListener("blur", () => { triggerViolation("blur"); });
+  document.addEventListener("copy", e => { e.preventDefault(); triggerViolation("copy"); });
+  document.addEventListener("paste", e => { e.preventDefault(); triggerViolation("copy"); });
+  document.addEventListener("cut", e => { e.preventDefault(); triggerViolation("copy"); });
+  document.addEventListener("contextmenu", e => e.preventDefault());
+  document.addEventListener("dragstart", e => e.preventDefault());
+  document.addEventListener("keydown", e => {
+    if (e.key === "PrintScreen") { e.preventDefault(); triggerViolation("printScreen"); }
+    if (e.key === "F12" || (e.ctrlKey && e.shiftKey && (e.key === "I" || e.key === "J")) || (e.ctrlKey && e.key === "u")) { e.preventDefault(); triggerViolation("devtools"); }
+  });
+  setInterval(() => {
+    if (window.outerWidth - window.innerWidth > 160 || window.outerHeight - window.innerHeight > 160) triggerViolation("devtools");
+  }, 2000);
+}
+
+// ─── ATTEMPT LIMITS ───
+function getAttemptCount(si) { return states[si].filter(s => s.sel !== null).length; }
+function isAtLimit(si) { return getAttemptCount(si) >= SECTIONS[si].maxAttempt; }
+
+function updateAttemptBars() {
+  const el = document.getElementById('attempt-bars');
+  if (!el) return;
+  el.innerHTML = SECTIONS.map((sec, si) => {
+    const count = getAttemptCount(si);
+    const pct = Math.round(count / sec.maxAttempt * 100);
+    const full = count >= sec.maxAttempt;
+    return '<div class="ab-row"><div class="ab-label"><span>' + sec.name + '</span><span>' + count + '/' + sec.maxAttempt + '</span></div><div class="ab-track"><div class="ab-fill' + (full ? ' full' : '') + '" style="width:' + Math.min(pct,100) + '%"></div></div></div>';
+  }).join('');
+}
+
+// ─── RESULT EXTRAS: violations + analysis + download ───
+function buildVioCard() {
+  const el = document.getElementById('vio-results');
+  if (!el) return;
+  el.innerHTML = '<h3>Integrity Monitoring Report</h3>' +
+    '<div class="rc-row"><span>Total Violations</span><span style="color:#d84c3b;font-weight:600">' + violationCount + '</span></div>' +
+    '<div class="rc-row"><span>Tab Switches</span><span>' + monitorData.tabSwitch + '</span></div>' +
+    '<div class="rc-row"><span>Window Blur</span><span>' + monitorData.blur + '</span></div>' +
+    '<div class="rc-row"><span>Copy Attempts</span><span>' + monitorData.copy + '</span></div>' +
+    '<div class="rc-row"><span>Screenshot Attempts</span><span>' + monitorData.printScreen + '</span></div>' +
+    '<div class="rc-row" style="border:none"><span>DevTools Detected</span><span>' + monitorData.devtools + '</span></div>';
+}
+
+function buildAnalysisCard(secData, totalScore) {
+  const el = document.getElementById('analysis-card');
+  if (!el) return;
+  const weak = secData.reduce((a,b) => (a.score/a.max < b.score/b.max ? a : b));
+  const strong = secData.reduce((a,b) => (a.score/a.max > b.score/b.max ? a : b));
+  const pct = Math.round(totalScore/200*100);
+  const grade = pct>=80?"Excellent":pct>=60?"Good":pct>=40?"Average":"Needs Improvement";
+  el.innerHTML = '<h3>Performance Analysis</h3>' +
+    '<p><strong>Overall Grade: ' + grade + '</strong> — You scored ' + totalScore + '/200 (' + pct + '% of maximum).</p>' +
+    '<p><strong>Strongest Section:</strong> ' + strong.name + ' — Maintain this advantage.</p>' +
+    '<p><strong>Weakest Section:</strong> ' + weak.name + ' — Dedicate more revision time here. Review Lehninger for Biochemistry, Alberts for Cell Biology, and PYQs for Ecology topics.</p>' +
+    (violationCount > 0 ? '<p><strong>Integrity Note:</strong> ' + violationCount + ' violation(s) recorded. Practice in a distraction-free environment.</p>' : '<p><strong>Integrity:</strong> Clean attempt — no violations recorded. ✓</p>');
+}
+
+
+function downloadExplanations(){
+  let out = '';
+  out += 'SUPER CONTINENT TEST 6 — SYSTEM PHYSIOLOGY: PLANT\n';
+  out += 'Answer Key with Explanations\n';
+  out += 'Spaceman Academy for Life Sciences | spacemanacademy.com\n';
+  out += '='.repeat(65) + '\n\n';
+
+  SECTIONS.forEach((sec, si) => {
+    out += sec.name.toUpperCase() + ' — ' + sec.qs.length + ' QUESTIONS\n';
+    out += '-'.repeat(65) + '\n\n';
+    sec.qs.forEach((q, qi) => {
+      const st = states[si][qi];
+      const sel = st.sel;
+      const correct = q.a;
+      const labels = ['A','B','C','D'];
+      const isCorrect = sel === correct;
+      const isSkipped = sel === null;
+
+      out += `Q${qi + 1}. `;
+      // First line of question only (up to 100 chars)
+      const firstLine = q.t.split('\n')[0];
+      out += (firstLine.length > 100 ? firstLine.slice(0,100)+'...' : firstLine) + '\n';
+
+      // Show all options
+      q.o.forEach((opt, oi) => {
+        const marker = oi === correct ? '✓' : (oi === sel && sel !== correct ? '✗' : ' ');
+        out += `  [${marker}] ${labels[oi]}. ${opt}\n`;
+      });
+
+      out += `\nCorrect Answer: ${labels[correct]}\n`;
+      out += `Your Answer: ${isSkipped ? 'Not Attempted' : labels[sel] + (isCorrect ? ' ✓ Correct' : ' ✗ Wrong')}\n`;
+      out += `\nExplanation:\n${q.exp}\n`;
+      out += `\nWhy other options are wrong:\n${q.why}\n`;
+      out += '\n' + '-'.repeat(65) + '\n\n';
+    });
+  });
+
+  // Score summary at top
+  let score = 0, attempted = 0, correct = 0, wrong = 0;
+  SECTIONS.forEach((sec, si) => {
+    sec.qs.forEach((q, qi) => {
+      const s = states[si][qi];
+      if (s.sel === null) return;
+      attempted++;
+      if (s.sel === q.a) { score += sec.qmark; correct++; }
+      else { score -= sec.neg; wrong++; }
+    });
+  });
+
+  const summary = 'SCORE SUMMARY\n' + '='.repeat(65) + '\n' +
+    'Score: ' + score.toFixed(1) + ' | Attempted: ' + attempted +
+    ' | Correct: ' + correct + ' | Wrong: ' + wrong + '\n' +
+    '='.repeat(65) + '\n\n';
+  out = summary + out;
+
+  const blob = new Blob([out], {type:'text/plain'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'SCT7_EcologicalPrinciples_Explanations.txt';
+  a.click();
+}
+
+function downloadReport() {
+  let c=0,w=0,sk=0,atm=0,sc=0;
+  const secRows = SECTIONS.map((sec,si) => {
+    let sc2=0,c2=0,w2=0,sk2=0;
+    sec.qs.forEach((q,qi) => {
+      const s=states[si][qi];
+      if(s.sel===null){sk2++;return;}
+      atm++;
+      if(s.sel===q.a){c2++;sc2+=sec.qmark;}else{w2++;sc2-=sec.neg;}
+    });
+    c+=c2;w+=w2;sk+=sk2;sc+=sc2;
+    return sec.name+': Correct='+c2+', Wrong='+w2+', Skip='+sk2+', Score='+sc2.toFixed(2);
+  });
+  const pct=Math.round(sc/200*100);
+  const now=new Date().toLocaleString('en-IN');
+  const report = [
+    '========================================',
+    '  SUPER CONTINENT TEST — CSIR NET',
+    '  Spaceman Academy for Life Sciences',
+    '========================================',
+    '',
+    'Candidate : '+candidateName,
+    'Test Code : '+candidateCode,
+    'Date/Time : '+now,
+    '',
+    '─── SCORE SUMMARY ───',
+    'Total Score  : '+sc.toFixed(2)+' / 200 ('+pct+'%)',
+    'Attempted    : '+atm+' / 145',
+    'Correct      : '+c,
+    'Wrong        : '+w,
+    'Skipped      : '+(145-atm),
+    '',
+    '─── SECTION BREAKDOWN ───',
+    ...secRows,
+    '',
+    '─── INTEGRITY MONITORING ───',
+    'Total Violations  : '+violationCount,
+    'Tab Switches      : '+monitorData.tabSwitch,
+    'Window Blur       : '+monitorData.blur,
+    'Copy Attempts     : '+monitorData.copy,
+    'Screenshot        : '+monitorData.printScreen,
+    'DevTools          : '+monitorData.devtools,
+    '',
+    '========================================',
+    '  spacemanacademy.com | Chennai',
+    '========================================'
+  ].join('\n');
+  const blob = new Blob([report], {type:'text/plain'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href=url; a.download='SCT_'+candidateName.replace(/\s+/g,'_')+'_'+candidateCode+'.txt';
+  a.click(); URL.revokeObjectURL(url);
+}
+
+// ─── GOOGLE SHEETS SYNC ───
+function sendToSheet(secData, totalScore, totalCorrect, totalWrong, totalAttempted) {
+  const WEB_APP_URL = "https://script.google.com/macros/s/AKfycby8xn8Fauf9MGiSnJrgSSneFwmawxk1eu5r79pfH2gJX4j-Sxf5fpQWauefruCjIijC/exec";
+  const syncEl = document.getElementById('sync-status');
+
+  if (WEB_APP_URL === "YOUR_WEB_APP_URL") {
+    if(syncEl){syncEl.style.display='block';syncEl.className='sync-status sync-fail';syncEl.textContent='⚠ Sheet URL not configured yet';}
+    return;
+  }
+
+  // Build payload
+  const payload = {
+    name: candidateName,
+    testCode: candidateCode,
+    totalScore: totalScore,
+    partA_score: 0,
+    partB_score: secData[0] ? secData[0].score : 0,
+    partC_score: secData[1] ? secData[1].score : 0,
+    attempted_total: totalAttempted,
+    correct_total: totalCorrect,
+    wrong_total: totalWrong,
+    violationCount: violationCount,
+    monitor: monitorData
+  };
+
+  // Use URLSearchParams — works with no-cors and Apps Script reads it via e.parameter
+  const formData = new URLSearchParams();
+  formData.append('data', JSON.stringify(payload));
+
+  fetch(WEB_APP_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: formData.toString()
+  })
+  .then(() => {
+    // no-cors always returns opaque response — assume success if no network error
+    if(syncEl){syncEl.style.display='block';syncEl.className='sync-status sync-ok';syncEl.textContent='✓ Result synced to Google Sheets';}
+  })
+  .catch(() => {
+    if(syncEl){syncEl.style.display='block';syncEl.className='sync-status sync-fail';syncEl.textContent='✗ Sync failed — check network';}
+  });
+}
+
+// ─── ENTER KEY LOGIN ───
+document.addEventListener('DOMContentLoaded', () => {
+  const nameInp = document.getElementById('inp-name');
+  const codeInp = document.getElementById('inp-code');
+  if(nameInp) nameInp.addEventListener('keydown', e => { if(e.key==='Enter') codeInp && codeInp.focus(); });
+  if(codeInp) codeInp.addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+});
+
+// ══════════════════════════════════════════
+// QUESTION DATA
+// ══════════════════════════════════════════
+const SECTIONS = [
+  {
+    name:"Part B", qmark:2, neg:0.5, maxAttempt:25, max:50,
+    qs:[
+      {t:"Which of the following correctly describes the concept of \"realized niche\"?",o:["The actual ecological space occupied by an organism when biotic interactions such as competition and predation are taken into account","The full range of environmental conditions under which an organism can survive in the absence of competitors","The niche defined solely by the abiotic tolerance limits of a species","The niche that results from character displacement in sympatric populations"],a:0,exp:"The realized niche is the subset of the fundamental niche actually occupied due to biotic interactions (competition, predation). It is always equal to or smaller than the fundamental niche.",why:"B describes the fundamental niche (no competitors). C also describes the fundamental niche (abiotic limits only). D describes a consequence of competition, not the definition of realized niche."},
+      {t:"Consider the following statements about population growth:\n1. In logistic growth, the population growth rate is maximum when N = K/2\n2. In exponential growth, per capita growth rate (r) remains constant regardless of population size\n3. K-selected species typically show Type III survivorship curves\n\nWhich of the above statements is/are correct?",o:["2 and 3 only","1 and 2 only","1 and 3 only","All three"],a:1,exp:"Statements 1 and 2 are correct. In logistic growth, dN/dt is maximized at N=K/2. In exponential growth, r is density-independent. K-selected species show Type I survivorship (high early survival, low late-life mortality), not Type III (high early mortality = r-selected).",why:"Statement 3 is false: K-strategists (large mammals, humans) show Type I curves. Type III (high early mortality, survivors live long) is typical of r-strategists like oysters and fish."},
+      {t:"Match the items in Column I with Column II:\nI. Commensalism  II. Mutualism  III. Amensalism  IV. Protocooperation\np. Both species benefit obligatorily  q. One benefits, other unaffected  r. One harmed, other unaffected  s. Both benefit, but not obligatory",o:["I-p, II-q, III-s, IV-r","I-r, II-p, III-q, IV-s","I-q, II-p, III-r, IV-s","I-s, II-r, III-p, IV-q"],a:2,exp:"Commensalism = one benefits, other unaffected (q). Mutualism = both benefit obligatorily (p). Amensalism = one harmed, other unaffected (r). Protocooperation = both benefit but not obligatory (s).",why:"A incorrectly assigns Commensalism to obligate mutualism (p). B scrambles all assignments. D is completely incorrect — Commensalism is not 's' (facultative benefit)."},
+      {t:"Arrange the following stages of hydrarch succession in the correct sequence:\n1. Submerged plant stage\n2. Reed-swamp stage\n3. Phytoplankton stage\n4. Marsh-meadow stage\n5. Climax forest",o:["1 → 3 → 2 → 4 → 5","3 → 2 → 1 → 4 → 5","1 → 2 → 3 → 4 → 5","3 → 1 → 2 → 4 → 5"],a:3,exp:"Correct hydrarch (aquatic → terrestrial) succession: Phytoplankton (3) → Submerged plants (1) → Reed-swamp (2) → Marsh-meadow (4) → Climax forest (5). Starts with open water pioneer phytoplankton.",why:"A starts with submerged plants, skipping phytoplankton. B puts reed-swamp before submerged plants. C completely scrambles the aquatic stages."},
+      {t:"Which of the following does NOT correctly characterize an ecotone?",o:["Ecotones always have lower abiotic variability compared to either adjacent community","It typically supports higher species diversity than either adjacent community alone","It is a zone of transition between two adjacent ecological communities","Species found exclusively in ecotones are called edge species"],a:0,exp:"Ecotones have HIGHER abiotic variability — they are transition zones with conditions of both adjacent habitats overlapping. Lower variability is the opposite of what is observed.",why:"B is correct — the edge effect means ecotones support species from both adjacent communities plus edge specialists. C is the standard definition. D correctly defines edge species."},
+      {t:"Consider the following statements about the nitrogen cycle:\n1. Nitrosomonas converts nitrite (NO₂⁻) to nitrate (NO₃⁻)\n2. Denitrification converts nitrates back to atmospheric nitrogen (N₂)\n3. Azotobacter is a free-living nitrogen-fixing bacterium found in soil\n\nWhich of the above statements is/are correct?",o:["1 and 3 only","2 and 3 only","All three","1 and 2 only"],a:1,exp:"Statements 2 and 3 are correct. Nitrosomonas oxidizes AMMONIA to nitrite (NH₃→NO₂⁻); it is Nitrobacter that converts nitrite to nitrate (NO₂⁻→NO₃⁻). Statement 1 has the wrong organism for that reaction.",why:"Statement 1 is false: Nitrosomonas does the first step (ammonia→nitrite); Nitrobacter does the second (nitrite→nitrate). Statements 2 (denitrification by Pseudomonas etc.) and 3 (Azotobacter free-living N₂ fixer) are correct."},
+      {t:"Which of the following correctly describes the species-area relationship?",o:["S = c + zA, where z is typically between 0.1 and 0.5 for oceanic islands","log S = log c − z log A, indicating species richness decreases with area","log S = log c + z log A, where z values for oceanic islands typically range from 0.20 to 0.35","S = cAᶻ, where z is a constant always equal to 0.30 for all habitats"],a:2,exp:"The correct form is log S = log c + z log A (equivalent to S = cAᶻ). For oceanic islands, z typically ranges 0.20–0.35; for continental habitat islands z is usually 0.12–0.17.",why:"A uses additive (not multiplicative) formula — incorrect. B has a minus sign implying richness decreases with area — wrong. D incorrectly claims z = 0.30 universally; z varies by island type."},
+      {t:"Match the items in Column I with Column II:\nI. Western Ghats  II. Sundarbans  III. Kaziranga National Park  IV. Silent Valley\np. Mangrove ecosystem, Bay of Bengal  q. One-horned rhinoceros, Assam  r. Last undisturbed tropical rainforest, Kerala  s. Biodiversity hotspot, peninsular India",o:["I-p, II-s, III-r, IV-q","I-s, II-r, III-q, IV-p","I-r, II-q, III-s, IV-p","I-s, II-p, III-q, IV-r"],a:3,exp:"Western Ghats = biodiversity hotspot (s). Sundarbans = mangrove/Bay of Bengal (p). Kaziranga = one-horned rhinoceros/Assam (q). Silent Valley = last undisturbed tropical rainforest in Kerala (r).",why:"A puts Western Ghats as mangrove (wrong) and Sundarbans as hotspot (wrong). B puts Silent Valley in Bay of Bengal (wrong). C puts Western Ghats as Kerala rainforest (partially overlapping but wrong assignment)."},
+      {t:"Which of the following does NOT belong to r-selected life history traits?",o:["Long generation time and low intrinsic rate of natural increase","High reproductive rate with many small offspring","Small body size and early maturity","Low parental investment per offspring"],a:0,exp:"Long generation time and low intrinsic rate of natural increase (r) are K-selected traits. All other options — high reproduction, small body size, early maturity, low parental investment — are classic r-selected traits.",why:"B, C, and D are all r-selected. A describes K-strategists (elephants, whales, large primates) that invest heavily per offspring with long generational turnover."},
+      {t:"Consider the following statements about ecological succession:\n1. Primary succession begins on a substrate that has never previously supported life\n2. The facilitation model proposes that early colonizers make the environment more suitable for later successional species\n3. The inhibition model suggests climax is reached when no further species replacement occurs under prevailing conditions\n\nWhich of the above statements is/are correct?",o:["1 and 3 only","All three","2 and 3 only","1 and 2 only"],a:1,exp:"All three statements are correct. (1) Primary succession definition — bare rock, volcanic lava, new glacial deposits. (2) Facilitation model (Clements) — pioneers improve abiotic conditions. (3) Inhibition model and climax concept — existing species inhibit replacement; climax = self-perpetuating community.",why:"No statement is false here. All three describe accurate ecological concepts from succession theory."},
+      {t:"In a grassland ecosystem, if the net primary productivity (NPP) is 8,000 kcal/m²/year and the energy available at the secondary consumer level is 80 kcal/m²/year, what is the ecological efficiency across both trophic transfers (assuming equal efficiency at each step)?",o:["5%","1%","10%","20%"],a:2,exp:"Let efficiency per step = e. Then e² × 8,000 = 80 → e² = 80/8,000 = 0.01 → e = 0.10 = 10%. So 10% efficiency at each step gives 10% × 10% = 1% total transfer from NPP to secondary consumers.",why:"5% would give e² = 0.0025, producing only 20 kcal. 1% means e = 0.01, giving only 0.8 kcal. 20% gives e² = 0.04, producing 320 kcal — all incorrect."},
+      {t:"Which of the following correctly describes \"character displacement\"?",o:["The shift in population age structure caused by resource limitation","Convergence of morphological traits in allopatric populations of competing species","Displacement of a species from its fundamental niche due to predation pressure","Greater divergence in resource-use traits between sympatric species compared to their allopatric populations"],a:3,exp:"Character displacement = morphological/ecological trait divergence in sympatry compared to allopatry, driven by interspecific competition reducing niche overlap. Classic example: Darwin's finch beak sizes diverge in sympatry.",why:"A describes a demographic process unrelated to character displacement. B describes convergence (opposite direction). C describes competitive exclusion, not character displacement."},
+      {t:"Consider the following statements about metapopulations:\n1. A metapopulation consists of spatially separated subpopulations (demes) connected by dispersal\n2. In the classic Levins model, local extinction and recolonization are in dynamic equilibrium\n3. Increased connectivity between patches increases the risk of interdemic extinction\n\nWhich of the above statements is/are correct?",o:["1 and 2 only","2 and 3 only","All three","1 and 3 only"],a:0,exp:"Statements 1 and 2 are correct. Statement 3 is false — increased connectivity REDUCES extinction risk via the rescue effect: immigration from neighboring patches prevents local extinction through demographic and genetic rescue.",why:"Statement 3 reverses the direction of the connectivity-extinction relationship. Greater connectivity increases immigration rates, reducing local extinction probability (rescue effect). Only 1 and 2 are correct."},
+      {t:"Arrange the following components of the phosphorus cycle in the correct sequence from rock weathering to plant uptake:\n1. Weathering of phosphate rock\n2. Uptake by plants as inorganic phosphate\n3. Leaching into soil solution\n4. Decomposition releasing phosphate from organic matter\n5. Mineralization by soil microbes",o:["4 → 1 → 3 → 5 → 2","1 → 3 → 2 → 5 → 4","1 → 4 → 3 → 5 → 2","1 → 3 → 5 → 4 → 2"],a:1,exp:"Primary sequence from rock to plant: Weathering (1) → Leaching into soil solution (3) → Plant uptake as inorganic phosphate (2). Mineralization (5) and decomposition (4) return P from organic matter in later cycles, but primary flow is 1→3→2.",why:"A starts with decomposition before weathering — wrong for primary pathway. C puts decomposition before leaching. D inserts mineralization and decomposition between leaching and plant uptake — incorrect order."},
+      {t:"Which of the following does NOT correctly characterize a K-strategist?",o:["Low intrinsic rate of natural increase (r)","Population size maintained near carrying capacity","Rapid population recovery after disturbance","High competitive ability in stable, resource-limited environments"],a:2,exp:"Rapid population recovery after disturbance is an r-selected trait. K-strategists have low r — they recover slowly after disturbance but are highly competitive in stable, resource-limited environments near carrying capacity.",why:"A, B, and D are all K-selected traits. C describes r-strategist recovery ability (high r allows rapid rebound after population crashes)."},
+      {t:"Consider the following statements about species diversity indices:\n1. Alpha diversity refers to the diversity within a single community or habitat\n2. Beta diversity measures the change in species composition between communities\n3. Gamma diversity is always lower than the sum of alpha diversities across all component communities\n\nWhich of the above statements is/are correct?",o:["2 and 3 only","1 and 3 only","All three","1 and 2 only"],a:3,exp:"Statements 1 and 2 are correct definitions of alpha and beta diversity. Statement 3 is FALSE — gamma diversity can EXCEED the sum of alpha values when beta diversity is high (high species turnover between communities adds new species not found in any single community).",why:"Statement 3 is wrong: gamma = total regional diversity which INCREASES with higher beta (turnover). If all communities had identical species, gamma would equal alpha. High beta means gamma > any single alpha."},
+      {t:"Match the items in Column I (Indian Biosphere Reserves) with Column II (Location):\nI. Nilgiri Biosphere Reserve  II. Pachmarhi Biosphere Reserve  III. Nanda Devi Biosphere Reserve  IV. Gulf of Mannar\np. Madhya Pradesh and Chhattisgarh  q. Tamil Nadu  r. Uttarakhand  s. Tamil Nadu, Kerala, Karnataka",o:["I-s, II-p, III-r, IV-q","I-p, II-s, III-q, IV-r","I-r, II-q, III-s, IV-p","I-s, II-r, III-p, IV-q"],a:0,exp:"Nilgiri Biosphere Reserve spans TN/Kerala/Karnataka (s). Pachmarhi BR is in MP/Chhattisgarh (p). Nanda Devi BR is in Uttarakhand (r). Gulf of Mannar BR is off Tamil Nadu coast (q).",why:"B scrambles all assignments incorrectly. C puts Nilgiri in Uttarakhand and Nanda Devi in MP — both wrong. D misassigns Pachmarhi to Uttarakhand."},
+      {t:"Which of the following correctly describes the intermediate disturbance hypothesis?",o:["Species richness is highest in communities experiencing very low, chronic disturbance","Species richness is maximized at intermediate disturbance levels because competitive dominants are suppressed while weaker species are not completely eliminated","Disturbance always reduces species diversity by eliminating competitively inferior species first","Maximum species richness occurs at the highest disturbance intensity tolerated by pioneer species"],a:1,exp:"IDH (Connell, 1978): At intermediate disturbance frequency/intensity, competitive dominants cannot exclude all subordinates (as they do at low disturbance), yet community is not destroyed (as at high disturbance). This maximizes coexistence and species richness.",why:"A is wrong — very low disturbance allows competitive exclusion by dominants, reducing richness. C is wrong — disturbance can INCREASE richness by preventing monopolization. D is wrong — maximum disturbance destroys the community."},
+      {t:"Which of the following does NOT represent a major anthropogenic driver of biodiversity loss under the HIPPO framework?",o:["Invasive species introduction","Habitat destruction and fragmentation","Predation pressure from native apex predators","Overexploitation of wild populations"],a:2,exp:"HIPPO = Habitat destruction, Invasive species, Pollution, Population growth (human), Overexploitation. Native apex predators are part of natural ecological regulation and have co-evolved with prey — they are NOT an anthropogenic biodiversity threat.",why:"A (Invasive species = I in HIPPO), B (Habitat = H in HIPPO), D (Overexploitation = O in HIPPO) are all anthropogenic drivers. C describes natural predation — a natural ecological process that shaped biodiversity rather than threatening it."},
+      {t:"Consider the following statements about energy flow in ecosystems:\n1. Lindeman's 10% rule states that approximately 10% of energy is transferred from one trophic level to the next\n2. Detritivores obtain energy from dead organic matter and are part of the grazing food chain\n3. Gross Primary Productivity (GPP) minus autotrophic respiration equals Net Primary Productivity (NPP)\n\nWhich of the above statements is/are correct?",o:["2 and 3 only","1 and 2 only","All three","1 and 3 only"],a:3,exp:"Statements 1 and 3 are correct. Statement 2 is FALSE — detritivores (earthworms, fungi, bacteria) are part of the DETRITUS food chain, not the grazing food chain. The grazing chain goes from living plants to herbivores to carnivores.",why:"Statement 2 is wrong: detritivores feed on dead organic matter (detritus food chain), not on living organisms (grazing food chain). Both food chains can operate in the same ecosystem but are distinct pathways."},
+      {t:"Which of the following correctly describes the fundamental difference between temperate deciduous forests and Indian tropical dry forests regarding leaf shedding?",o:["Temperate deciduous forests shed leaves in winter due to cold; Indian tropical dry forests shed leaves during the dry season due to water stress","Tropical dry forests maintain continuous canopy cover year-round; temperate forests are seasonally leafless","Both shed leaves simultaneously in response to rainfall cues during the same season","Indian tropical dry forests are found exclusively above 2,000 m elevation and shed leaves due to cold"],a:0,exp:"Temperate deciduous forests shed leaves in winter due to cold-induced reduction in photoperiod and freezing conditions. Indian tropical dry forests (sal, teak forests) shed leaves during the hot dry season (March–May) as a drought-avoidance response to water stress.",why:"B is wrong — tropical dry forests ARE seasonally leafless (drought-deciduous). C is wrong — different seasons and triggers: cold vs drought. D is wrong — tropical dry forests occur at low elevations in peninsular India, not above 2,000 m."},
+      {t:"Arrange the following levels of ecological organization in order of increasing complexity:\n1. Biosphere  2. Population  3. Ecosystem  4. Community  5. Organism",o:["2 → 5 → 4 → 3 → 1","5 → 2 → 4 → 3 → 1","5 → 4 → 2 → 3 → 1","5 → 2 → 3 → 4 → 1"],a:1,exp:"Increasing complexity: Organism (5) → Population (2) → Community (4) → Ecosystem (3) → Biosphere (1). Each level integrates all levels below it.",why:"A starts with Population before Organism — wrong. C goes Organism → Community → Population → Ecosystem, putting Population after Community — wrong (a population is a group of organisms, simpler than a multi-species community). D puts Ecosystem before Community — wrong."},
+      {t:"Which of the following does NOT correctly characterize the MacArthur-Wilson theory of island biogeography?",o:["Species richness on an island reaches a dynamic equilibrium when immigration rate equals extinction rate","Larger islands support more species primarily because they have lower per-species extinction rates","The equilibrium species number is static and does not change after initial colonization is complete","Islands closer to the mainland source pool have higher immigration rates than distant islands"],a:2,exp:"The equilibrium is DYNAMIC — species composition continuously changes (turnover) even though the total number stays roughly constant. New species arrive as others go extinct, producing ongoing species turnover at equilibrium.",why:"A is the correct definition of dynamic equilibrium (immigration = extinction). B correctly explains the area effect on extinction. D correctly explains the distance effect on immigration. C falsely describes a static equilibrium."},
+      {t:"Consider the following statements about Project Tiger in India:\n1. Project Tiger was launched in 1973 with 9 tiger reserves\n2. India currently has more than 50 designated tiger reserves\n3. The wild tiger population in India has shown a consistent decline since 2010 as per official census data\n\nWhich of the above statements is/are correct?",o:["2 and 3 only","1 and 3 only","All three","1 and 2 only"],a:3,exp:"Statements 1 (launched 1973, 9 reserves) and 2 (India has 55 tiger reserves as of 2024) are correct. Statement 3 is FALSE — tiger population INCREASED from ~1,706 (2010) to ~2,967 (2018) to ~3,167 (2022) per official NTCA census data.",why:"Statement 3 is wrong: India's tiger population has shown consistent INCREASE since 2006, making India a global conservation success story. Only statements 1 and 2 are correct."},
+      {t:"Which of the following correctly describes niche width?",o:["The range of resources or environmental conditions utilized by a species; generalists have broad niche width while specialists have narrow niche width","The ratio of realized niche to fundamental niche, always less than or equal to 1","The degree of overlap between the niches of two competing species in sympatry","The physical geographic area covered by a species within its distribution range"],a:0,exp:"Niche width = breadth of resource use along one or more resource axes. Generalists (broad niche width) exploit many resource types across a wide range; specialists (narrow niche width) exploit few. Measured using Levins' B index.",why:"B describes the ratio of realized to fundamental niche (related concept but not niche width). C describes niche overlap, not width. D describes geographic range — a distributional parameter, not a niche parameter."}
+    ]
+  },
+  {
+    name:"Part C", qmark:4, neg:1, maxAttempt:35, max:140,
+    qs:[
+      {t:"A researcher studying two warbler species (Dendroica fusca and D. virens) in sympatry found that they forage predominantly in different vertical zones of spruce trees. When studied in allopatry, both species used all zones equally. The niche overlap index (α) between them in sympatry was 0.12, compared to 0.78 in allopatry.\n\nWhich of the following best explains this pattern?",o:["Resource partitioning driven by interspecific competition, resulting in realized niches narrower than fundamental niches in sympatry","Competitive exclusion, where the inferior competitor was progressively eliminated from most foraging zones","Mutualistic facilitation causing both species to specialize for complementary resource zones","Predator-mediated coexistence where a shared predator prevents competitive exclusion by targeting dominant foragers"],a:0,exp:"Both species coexist in sympatry but with much lower niche overlap (0.12 vs 0.78 allopatric). This demonstrates resource partitioning — competition drives each species to narrow its realized niche. Neither species is eliminated, ruling out competitive exclusion.",why:"B is wrong — both species coexist, so competitive exclusion has not occurred. C is wrong — mutualism would broaden, not narrow, resource use. D is wrong — no predator-mediated mechanism is indicated; the pattern is about foraging zone separation."},
+      {t:"A population of tigers in a forest reserve was estimated at N₀ = 40 individuals in 2010. The intrinsic rate of natural increase (r) was calculated as 0.15 per year. Using the exponential growth model (Nₜ = N₀eʳᵗ), what is the expected population size after 10 years? (Use e^1.5 ≈ 4.48)",o:["~89 individuals","~179 individuals","~200 individuals","~121 individuals"],a:1,exp:"Nₜ = N₀ × eʳᵗ = 40 × e^(0.15×10) = 40 × e^1.5 = 40 × 4.48 = 179.2 ≈ 179 individuals.",why:"~89 would require e^1.5 ≈ 2.22 — incorrect value. ~200 overestimates (would require e^1.5 = 5.0). ~121 would correspond to r ≈ 0.11 per year, not 0.15. The calculation requires e^1.5 = 4.48 exactly."},
+      {t:"Field data from a long-term study of a rocky intertidal community showed:\n- Site A (high wave exposure, high disturbance): 6 species\n- Site B (intermediate wave exposure): 14 species\n- Site C (wave-protected, low disturbance): 8 species\n\nWhich ecological hypothesis best explains this pattern and through what mechanism?",o:["Facilitation model of succession — intermediate sites have more facilitating pioneer species present","Island biogeography theory — immigration rates differ across sites based on distance from mainland source","Intermediate disturbance hypothesis — moderate disturbance prevents competitive exclusion while not causing total community destruction, maximizing coexistence","Competitive exclusion hypothesis — dominant species eliminate weaker competitors more efficiently at moderate disturbance"],a:2,exp:"The unimodal pattern (low–high–low richness across disturbance gradient) is the defining prediction of IDH. At high disturbance (Site A), community is disrupted before species can establish. At low disturbance (Site C), competitive dominants exclude others. Intermediate disturbance maximizes coexistence.",why:"A is succession theory, not disturbance-diversity. B is about geographic isolation, irrelevant here. D is wrong — competitive exclusion reduces, not maximizes, diversity."},
+      {t:"In a study of two competing Paramecium species grown together, P. caudatum went to zero within 16 days while P. aurelia persisted. Competition coefficients: α₁₂ = 1.8 (effect of P. caudatum on P. aurelia) and α₂₁ = 0.5 (effect of P. aurelia on P. caudatum).\n\nWhich correctly predicts the outcome using Lotka-Volterra competition theory?",o:["Stable coexistence, because intraspecific competition exceeds interspecific competition for both species","P. caudatum wins because its per capita effect on P. aurelia (α₁₂ = 1.8) is the largest coefficient","Unstable equilibrium — either species could win depending on initial conditions","P. aurelia wins because α₂₁ = 0.5 < 1 (its effect on P. caudatum is less than P. caudatum's own intraspecific effect), yet α₁₂ = 1.8 > 1, meaning P. aurelia suppresses P. caudatum more than P. caudatum suppresses itself — P. aurelia is the superior competitor"],a:3,exp:"For stable coexistence: both α values must be <1 — but α₁₂ = 1.8 > 1. For P. aurelia to win: α₂₁ < 1 AND α₁₂ > 1. Here α₂₁ = 0.5 < 1 ✓ and α₁₂ = 1.8 > 1 ✓ → P. aurelia competitively excludes P. caudatum. This matches the observed outcome.",why:"A requires both α < 1 — fails because α₁₂ = 1.8. B confuses the direction of the competition coefficients. C (unstable equilibrium) requires α₁₂ > 1 AND α₂₁ > 1 — but α₂₁ = 0.5 < 1."},
+      {t:"An ecologist studying a grassland population used the logistic growth equation dN/dt = rN[(K−N)/K], where r = 0.4 per year and K = 500 individuals. At the current population size N = 125, what is the instantaneous population growth rate (dN/dt)?",o:["37.5 individuals/year","50 individuals/year","150 individuals/year","25 individuals/year"],a:0,exp:"dN/dt = rN[(K−N)/K] = 0.4 × 125 × [(500−125)/500] = 50 × [375/500] = 50 × 0.75 = 37.5 individuals/year.",why:"50 would result if (K−N)/K = 1 (i.e., N→0). 150 would require rN = 150 with no logistic correction. 25 would require dN/dt = 0.4 × 125 × 0.5 (i.e., N = K/2 = 250) — but N = 125, not 250."},
+      {t:"In a study of a deciduous forest in the Western Ghats, ecologists measured tree species diversity using the Shannon-Wiener index H' = −Σ pᵢ ln pᵢ. Four tree species had proportional abundances: p₁ = 0.5, p₂ = 0.3, p₃ = 0.15, p₄ = 0.05.\nCalculate H'. (Use: ln 0.5 = −0.693; ln 0.3 = −1.204; ln 0.15 = −1.897; ln 0.05 = −2.996)",o:["H' ≈ 0.89","H' ≈ 1.13","H' ≈ 1.61","H' ≈ 1.45"],a:1,exp:"H' = −[(0.5×−0.693)+(0.3×−1.204)+(0.15×−1.897)+(0.05×−2.996)] = −[−0.347−0.361−0.285−0.150] = −(−1.143) = 1.143 ≈ 1.13.",why:"0.89 corresponds to only 2 species calculation (ignoring p₃ and p₄). 1.61 = ln(5) which is maximum H' for 5 equal species — community here is uneven, so H' < ln(4) = 1.386. 1.45 results from arithmetic errors in the calculation."},
+      {t:"A landscape ecologist found that 5 out of 20 forest patches were occupied by a woodland butterfly metapopulation. The patch extinction rate (e) = 0.3 per year and colonization rate (c) = 0.6 per year. Using the Levins model (dp/dt = cp(1−p) − ep), calculate the equilibrium patch occupancy (p*) and determine the direction of change from the current state.",o:["p* = 0.25; the metapopulation is at equilibrium and will remain stable","p* = 0.5; current p = 0.25, but since dp/dt < 0 at this value, p will decline toward extinction","p* = 0.5; current p = 0.25 < p*, so dp/dt > 0 and p will increase toward 0.5","p* = 1.0; the population will colonize all patches because c > e"],a:2,exp:"p* = 1 − (e/c) = 1 − (0.3/0.6) = 0.5. Current p = 5/20 = 0.25 < p* = 0.5. Checking dp/dt at p=0.25: 0.6(0.25)(0.75) − 0.3(0.25) = 0.1125 − 0.075 = +0.0375 > 0 → p increases toward 0.5.",why:"A is wrong — p = 0.25 ≠ p* = 0.5, so not at equilibrium. B is wrong — dp/dt is positive at p=0.25, not negative. D is wrong — p* = 1.0 would require e = 0 (no extinction); p* = 1 − e/c = 0.5 here."},
+      {t:"A researcher described a graph where species richness (S) was plotted against island area (A) on a log-log scale for 15 Caribbean islands. The slope (z) of the best-fit line was 0.28 and the intercept (log c) was 1.2. For an island of area 100 km², what is the predicted species richness? (Use: log 100 = 2; 10^1.76 ≈ 58)",o:["S ≈ 75","S ≈ 30","S ≈ 120","S ≈ 58"],a:3,exp:"log S = log c + z × log A = 1.2 + 0.28 × 2 = 1.2 + 0.56 = 1.76. S = 10^1.76 ≈ 58.",why:"S ≈ 75 would require log S = 1.875 → 10^1.875 ≈ 75, which would need z × log A = 0.675 → z = 0.34. S ≈ 30 corresponds to log S = 1.48. S ≈ 120 corresponds to log S = 2.08. All are arithmetic errors."},
+      {t:"Field data from a tropical forest showed standing biomass values of 40,000 g/m² (producers), 4,000 g/m² (primary consumers), 400 g/m² (secondary consumers), and 40 g/m² (tertiary consumers). An ecologist then studied a phytoplankton-dominated lake and found the biomass pyramid was inverted (phytoplankton biomass < zooplankton biomass at any given time).\n\nWhich of the following best explains the inverted pyramid in the lake?",o:["Phytoplankton have extremely high productivity and rapid turnover (short generation times of hours to days), so standing biomass at any moment is low despite high production rates; zooplankton accumulate biomass more slowly and have higher standing stock","The 10% energy transfer rule does not apply to aquatic ecosystems where nutrients are dissolved","Zooplankton are more efficient energy converters because they are heterotrophs with lower respiratory costs","Phytoplankton have much higher standing biomass than reported, but most is in dissolved form undetected by standard methods"],a:0,exp:"Phytoplankton divide every few hours — high production rate but low standing biomass at any moment. Zooplankton grow and divide over days to weeks, accumulating more standing biomass. The inverted pyramid reflects production dynamics, not a violation of energy laws.",why:"B is wrong — the 10% rule applies universally; productivity ≠ standing biomass. C is wrong — heterotrophs have HIGHER respiratory costs relative to production than autotrophs. D is wrong — phytoplankton are cellular organisms with measurable particulate biomass."},
+      {t:"An ecologist studying savanna ecology observed that a browsed Acacia tortilis tree produced leaves with higher tannin concentrations than unbrowsed branches on the same tree. Moreover, neighboring Acacia trees within 50 meters also showed elevated tannin levels, even though giraffes had not browsed them.\n\nWhich of the following best explains the elevated tannins in the neighboring unbrowsed trees?",o:["Giraffes selectively avoided trees with naturally higher tannin concentrations — the pattern reflects pre-existing variation, not induced defense","The browsed tree released volatile organic compounds (e.g., ethylene, terpenes) that acted as airborne signals, triggering induced defensive responses in neighboring trees — a form of plant-plant communication","Mycorrhizal networks transferred tannin molecules directly from the browsed tree to its neighbors through shared hyphal connections","The neighboring trees experienced independent herbivore damage not recorded by observers"],a:1,exp:"Browsed Acacia releases ethylene and other volatiles (airborne cues) that are detected by neighboring trees, triggering pre-emptive tannin synthesis before browsing occurs. This volatile-mediated plant communication/defense priming is well documented in African savanna Acacia and temperate forest species.",why:"A is refuted by the experimental controls (neighbor trees elevated even without direct browsing). C is incorrect — mycorrhizal networks transport nutrients, not complex secondary metabolites in this rapid timeframe. D is unparsimonious and ruled out by careful observation."},
+      {t:"In a study of primary succession on a volcanic lava field in Hawaii, ecologists recorded the sequence over 100 years: bare rock → crustose lichens → foliose lichens → mosses → ferns/grasses → shrubs → early forest. Soil nitrogen content increased from <0.01% to 0.3% over this period.\n\nWhich mechanism of succession best explains the early stages?",o:["Competitive exclusion — later species outcompete lichens and mosses at all stages once they arrive","Inhibition model — lichens actively prevent moss establishment until they die and release space","Facilitation model — nitrogen-fixing lichens and mosses modify the substrate (add organic matter, fix N, weather rock) enabling establishment of species that could not colonize bare rock","Tolerance model — all species are present from the start but later-successional species simply grow more slowly"],a:2,exp:"The facilitation model: crustose lichens weather rock and add organic matter → foliose lichens + cyanobacteria fix N → mosses add organic matter → soil N rises from <0.01% to 0.3%. Each stage ENABLES the next by improving abiotic conditions — textbook facilitation.",why:"A describes competitive interactions without the substrate modification process. B (inhibition) would predict lichens actively blocking succession — opposite of what soil N data shows. D (tolerance) requires all species present from start — impossible on bare lava."},
+      {t:"A population ecologist constructed a life table for a seabird cohort of 1,000 individuals. Age class data: 0–1 yr: lₓ=1.0, mₓ=0; 1–2 yr: lₓ=0.4, mₓ=0; 2–3 yr: lₓ=0.3, mₓ=2; 3–4 yr: lₓ=0.2, mₓ=3.\nThe net reproductive rate R₀ = Σ(lₓ × mₓ). What is R₀ and what does it indicate?",o:["R₀ = 0.6; the population is declining","R₀ = 2.4; the population is growing rapidly","R₀ = 1.8; the population is growing slowly","R₀ = 1.2; the population is growing slowly above replacement level"],a:3,exp:"R₀ = (1.0×0) + (0.4×0) + (0.3×2) + (0.2×3) = 0 + 0 + 0.6 + 0.6 = 1.2. R₀ > 1 means the population replaces itself by a factor of 1.2 per generation — slowly growing, just above replacement.",why:"R₀ = 0.6 (population declining) would require lₓ×mₓ sum < 1. R₀ = 2.4 would require (0.3×2)+(0.2×3) = 0.6+0.6 = 1.2, NOT 2.4 — arithmetic error. R₀ = 1.8 would require age-3 contribution = 1.2 (0.2×6 = 1.2), which doesn't match mₓ=3."},
+      {t:"A wetland restoration project in coastal Tamil Nadu involved replanting mangroves in a degraded estuary. Five years after restoration, fish species richness was 3× higher in restored areas compared to unrestored mudflats, and juvenile fish densities were 8× higher.\n\nWhich of the following best explains the mechanism linking mangrove restoration to increased fish diversity?",o:["Mangrove root systems create structural complexity, providing nursery habitat and refugia from predators, while leaf litter supports detritus-based food chains that sustain invertebrates and fish","Mangroves increase water salinity, excluding euryhaline competitors and allowing specialist stenohaline fish species to dominate","Mangrove canopy shading reduces phytoplankton blooms, preventing eutrophication that would otherwise eliminate sensitive fish species","Mangroves directly provide leaf material consumed by fish as their primary food source"],a:0,exp:"Mangrove prop root structural complexity creates three-dimensional nursery habitat shielding juveniles from predators; leaf litter inputs support detritus food chains sustaining invertebrates (5× biomass increase), which in turn feed fish. Both mechanisms drive 3× species richness and 8× juvenile density increases.",why:"B is wrong — mangroves do not increase salinity; they stabilize estuarine salinity gradients. C is wrong — shading effects on phytoplankton are a minor secondary effect. D is wrong — fish primarily eat invertebrates supported by mangrove litter, not the leaves directly."},
+      {t:"A researcher described the following results: In plant-pollinator networks across an elevational gradient (500–3,500 m), network connectance decreased from 0.45 at low elevation to 0.18 at high elevation, while the specialization index (H₂') increased from 0.28 to 0.67.\n\nWhich of the following best explains this pattern?",o:["Low-elevation plants invest less in floral rewards, making pollinators more selective and specialized","At high elevations, reduced pollinator diversity and harsh abiotic conditions lead to sparser, more specialized plant-pollinator networks with less functional redundancy","High-elevation networks appear sparse only due to seasonal sampling bias during short growing seasons","Higher elevation supports more generalist pollinators because reduced competition allows broad foraging"],a:1,exp:"At high elevations: fewer pollinator species exist due to harsh climate; growing seasons are shorter; temperature variability reduces foraging windows. Fewer species mean fewer interaction links (lower connectance = 0.18) and greater specialization (higher H₂' = 0.67) of remaining interactions.",why:"A is wrong — floral reward investment is unrelated to the elevational pattern described. C (sampling bias) does not explain the consistent gradient. D contradicts the pattern — high elevation shows MORE specialization (H₂' increases), not more generalism."},
+      {t:"An ecologist measured energy values in a temperate forest ecosystem (kcal/m²/year): GPP = 20,000; Autotrophic respiration (Rₐ) = 8,000; Herbivore assimilation = 1,200; Herbivore respiration = 800; Secondary consumer assimilation = 96.\n\nCalculate (i) NPP, (ii) herbivore assimilation efficiency as % of NPP, and (iii) secondary consumer assimilation as % of herbivore assimilation.",o:["NPP = 12,000; herbivore efficiency = 6%; secondary consumer efficiency = 8%","NPP = 10,000; herbivore efficiency = 12%; secondary consumer efficiency = 8%","NPP = 12,000; herbivore efficiency = 10%; secondary consumer efficiency = 8%","NPP = 12,000; herbivore efficiency = 10%; secondary consumer efficiency = 6%"],a:2,exp:"(i) NPP = GPP − Rₐ = 20,000 − 8,000 = 12,000. (ii) Herbivore assimilation efficiency = 1,200/12,000 = 0.10 = 10%. (iii) Secondary consumer assimilation/herbivore assimilation = 96/1,200 = 0.08 = 8%.",why:"A uses 1,200/20,000 = 6% (uses GPP not NPP). B uses NPP = 10,000 (subtracts wrong value). D calculates 96/1,600 = 6% (wrong denominator for secondary consumer efficiency)."},
+      {t:"A study of bird communities in fragmented forest patches of the Western Ghats found: patches of 10 ha → 12 species; 100 ha → 24 species; 1,000 ha → 48 species. The relationship follows S = cAᶻ.\n\nWhat is the z-value, and what does it indicate about this fragmented landscape?",o:["z = 0.20; indicating a moderate area effect typical of habitat islands","z = 0.15; indicating weak area dependence suggesting high dispersal between patches","z = 0.50; indicating extremely high area dependence typical of isolated oceanic islands, not continental fragments","z = 0.30; a value consistent with habitat islands within a matrix, higher than continental but lower than true oceanic islands"],a:3,exp:"S ratio: 24/12 = 2 when A increases 10×. 2 = 10^z → z = log₁₀(2) = 0.301 ≈ 0.30. Verified: 48/24 = 2 = 10^0.30 ✓. z = 0.30 is characteristic of habitat islands within a continental matrix (between continental 0.12–0.17 and oceanic 0.20–0.35).",why:"z = 0.20 would give S ratio of 10^0.20 = 1.58 per 10× area increase — but observed ratio is 2.0. z = 0.15 gives 1.41. z = 0.50 gives 3.16 — much higher than observed. Only z = 0.30 matches the data."},
+      {t:"In a long-term succession study in an abandoned agricultural field in Rajasthan, vegetation surveys showed: Year 0 — bare soil with annual grasses; Year 5 — dense Prosopis juliflora (invasive nitrogen-fixing shrub); Year 15 — mixed shrubland with native Ziziphus and Capparis appearing; Year 30 — open thorn scrub dominated by native species with Prosopis declining.\n\nWhich of the following best explains the decline of Prosopis at Year 30?",o:["Prosopis improved soil nitrogen and organic matter, facilitating native woody species that eventually became competitively dominant and displaced Prosopis — a classic facilitation model outcome where early colonizers create conditions enabling their own replacement","Climate shifts during the 30-year period created rainfall patterns unfavorable for Prosopis but suitable for native species","Prosopis exhausted soil phosphorus through intensive root uptake, creating soil conditions toxic to its own seedlings, consistent with the inhibition model","Herbivores selectively browsed Prosopis while avoiding native thorny species, reducing its competitive advantage"],a:0,exp:"Prosopis is a nitrogen-fixing legume that improves soil fertility and organic content, facilitating native shrub establishment. As native Ziziphus and Capparis grow in the improved soil, they outcompete Prosopis through shading and resource competition. This is the facilitation model — early colonizer enables its own replacement by later species.",why:"B introduces climate change without evidence from the study. C (inhibition model with P depletion) contradicts the data — Prosopis actually improves soil conditions. D (selective herbivory) is possible but not the primary mechanism described."},
+      {t:"A field study of pollination in a high-altitude Himalayan meadow found that a native Bombus bee species visited 14 out of 22 flower species. Three specialist bee species visited only 1–2 flower species each. When the Bombus population crashed due to an unusually cold spring, three specialist plant species showed 85% seed set reduction, while generalist-pollinated plants showed only 12% reduction.\n\nWhich of the following best explains the differential impact?",o:["Specialist plants have higher-quality floral rewards that specifically attracted Bombus even at low bee densities","Generalist pollinators like Bombus provide functional redundancy for many plant species; their loss disproportionately impacts plants that already depend on specialist pollinators with no alternative pollination pathway","Specialist plants are structurally more vulnerable to cold temperatures, reducing pollen viability independently of pollinator availability","The cold spring reduced all pollinator activity uniformly; the observed differences reflect pre-existing differences in plant reproductive success"],a:1,exp:"Bombus (super-generalist) was already providing pollination services to plants normally served by specialist bees. When Bombus crashes, generalist-pollinated plants still have OTHER remaining pollinators. The 3 specialist-dependent plants have NO alternative — hence 85% seed set reduction. Functional redundancy protects the generalist network.",why:"A is wrong — specialist plants attract only their specialist pollinators, not generalists. C is wrong — the question specifies the mechanism is pollinator availability, not cold damage to pollen. D is wrong — the differential is explained by pollinator specialization, not pre-existing variation."},
+      {t:"A study of fish communities in a Western Ghats river found: total gamma diversity (river-wide species richness) = 85 species; 4 distinct habitat zones (riffles, pools, margins, deep runs); average alpha diversity per zone = 35 species.\n\nCalculate beta diversity using β = γ/ᾱ and interpret the result.",o:["β = 50; this represents 50 species shared between all zones","β = 0.41; indicating most species are distributed uniformly across all zones with negligible turnover","β = 2.4; indicating substantial species turnover between habitat zones, with most species being habitat-specific rather than distributed across all zones","β = 120; indicating the total potential diversity exceeds observed gamma diversity due to unmeasured zones"],a:2,exp:"β = γ/ᾱ = 85/35 = 2.43 ≈ 2.4. A β > 1 indicates species turnover between habitats. β = 2.4 means the regional pool is 2.4× the average local pool — substantial turnover, with most species being habitat-specific.",why:"β = 50 confuses beta diversity (a ratio) with species richness. β = 0.41 = ᾱ/γ — the inverted formula. β = 120 has no mathematical basis from the data given."},
+      {t:"In a study of carbon flux in the Pichavaram mangrove ecosystem (Tamil Nadu), annual measurements showed: NPP = 1,800 g C/m²/year; Decomposition = 1,200 g C/m²/year; Export to coastal waters = 400 g C/m²/year; Ecosystem respiration losses = 150 g C/m²/year.\n\nWhat is the net carbon sequestration (carbon retained in the system) per m² per year?",o:["600 g C/m²/year","200 g C/m²/year","400 g C/m²/year","50 g C/m²/year"],a:3,exp:"Net sequestration = NPP − (Decomposition + Export + Respiration) = 1,800 − (1,200 + 400 + 150) = 1,800 − 1,750 = 50 g C/m²/year.",why:"600 = NPP − Decomposition (ignores export and respiration). 200 = NPP − (Decomposition + Export) (ignores ecosystem respiration). 400 = NPP − (Decomposition + Respiration) (ignores export). All partial calculations missing at least one carbon loss term."},
+      {t:"An ecologist found that two oceanic islands of equal area (50 km² each) had markedly different species richness: Island A (20 km from mainland) had 65 species; Island B (200 km from mainland) had 31 species. Both were colonized from the same mainland source pool of 200 species.\n\nWhich of the following best explains the difference and identifies which MacArthur-Wilson prediction it supports?",o:["Island A has higher species richness because its proximity to the mainland gives it a higher immigration rate, shifting the equilibrium to a higher species number — directly supporting the distance effect of island biogeography theory","Island A has higher richness because it is larger and therefore supports more diverse habitat types","Island B has lower richness because greater isolation causes higher extinction rates through reduced genetic diversity and inbreeding","The difference reflects competitive exclusion that proceeds faster on near islands due to more frequent species arrivals creating competitive pressure"],a:0,exp:"Equal area → equal extinction rates (area effect is controlled). The difference must come from immigration rate. Island A (20 km) has far higher immigration rate than Island B (200 km), shifting equilibrium to higher species number. This directly tests and supports the DISTANCE EFFECT of MacArthur-Wilson island biogeography theory.",why:"B is wrong — both islands have equal area (50 km² each), ruling out area as the explanation. C is wrong — isolation increases extinction via demographic processes, not primarily genetic; and the question specifies equal-area test. D is an unsupported mechanism."},
+      {t:"A conservation biologist assessed two wildlife corridors connecting tiger subpopulations across a highway in central India. Corridor X: 500 m wide, 8 km long — 23 tiger crossings/month. Corridor Y: 50 m wide, 8 km long — 2 crossings/month.\n\nIn the context of metapopulation theory and conservation biology, which best explains the difference and its significance?",o:["Corridor Y passes through more heavily human-dominated landscapes, increasing conflict risk independent of corridor width","Corridor width is the primary determinant of functional connectivity; wider corridors provide interior habitat away from edge effects, reducing human disturbance and predation risk, thereby enabling demographic and genetic exchange between tiger subpopulations and reducing interdemic extinction risk","Camera placement differences between corridors systematically undercount Corridor Y usage, and width is not the primary factor","Corridor length of 8 km is excessive for both corridors; tiger movement is limited by total corridor length regardless of width"],a:1,exp:"A 50 m corridor has virtually no interior habitat — it is entirely edge zone. Edge effects (human disturbance, vehicle noise, light) deter large carnivore movement. Width determines the existence of interior habitat away from edges. Poor connectivity isolates subpopulations, increasing interdemic extinction probability and preventing genetic rescue.",why:"A may contribute but doesn't explain the 11× difference in crossings for same-length corridors in the same landscape. C (camera bias) is a confounding factor but not the primary explanation. D is wrong — 8 km is well within tiger dispersal range (tigers disperse >100 km)."},
+      {t:"A researcher studying nutrient cycling in a tropical dry forest in central India measured: annual leaf litter production = 450 g/m²/year; nitrogen content of fresh litter = 2.1%; nitrogen remaining in decomposed residue after 12 months = 0.7%.\n\nWhich of the following correctly describes the fate of nitrogen and its ecological significance?",o:["Net nitrogen immobilization is occurring — soil microbes are incorporating nitrogen into biomass, depleting plant-available pools","All litter nitrogen is volatilized as N₂ during decomposition, representing a net loss from the ecosystem","Net nitrogen mineralization is occurring — approximately 1.4% per gram of litter nitrogen is released as plant-available inorganic nitrogen, sustaining forest productivity through internal nutrient cycling","High temperatures in tropical forests cause all litter nitrogen to leach into groundwater before plants can absorb it"],a:2,exp:"Nitrogen content dropped from 2.1% to 0.7% = net loss of 1.4% per gram of litter. This released nitrogen is mineralized by microbes to inorganic forms (NH₄⁺, NO₃⁻) available to plants. Net mineralization is occurring — the ecosystem retains and cycles N internally.",why:"A (immobilization) would mean N content INCREASES during decomposition (microbes take up N from soil to decompose C-rich litter). B is wrong — volatilization as N₂ requires specific denitrifying conditions; most N enters the mineralization pathway. D is incorrect — leaching is minimal in dry forests."},
+      {t:"A graph showed that as the number of cattle increased in a shared common pasture (estimated carrying capacity = 200 cattle), individual cattle weight declined sharply after 150 cattle. When managed under private ownership and stocked to 120 cattle, individual weight remained high and pasture biomass recovered annually.\n\nThis scenario best illustrates which ecological/economic concept?",o:["Competitive exclusion — dominant cattle individuals prevent subordinate animals from accessing forage resources","Allee effect — below 150 cattle, cooperative foraging behavior breaks down, reducing individual foraging efficiency","Metapopulation dynamics — the shared pasture acts as a mainland source population for the private pasture","Tragedy of the Commons — individual herders rationally maximize personal gain by adding cattle beyond sustainable levels, producing collective overexploitation and resource degradation that no individual has incentive to prevent"],a:3,exp:"Hardin's Tragedy of the Commons: each herder gains full private benefit (+1 cattle worth of produce) but shares the cost of degradation across all users (1/n of total damage). Rational individual optimization leads to collective overexploitation. Private ownership aligns individual incentives with sustainable stocking.",why:"A (competitive exclusion) is a species interaction concept, not an economics/commons concept. B (Allee effect) describes benefits of being in a group — not relevant here. C (metapopulation) is about spatially separated subpopulations, not resource management."},
+      {t:"In an experimental study, a researcher applied different levels of leaf area removal (0%, 25%, 50%, 75%) to Brassica oleracea plants and measured compensatory regrowth biomass as % of removed biomass after 30 days. Results: 0% → 0% compensation; 25% → 110%; 50% → 85%; 75% → 40%.\n\nWhich best explains the overcompensation at 25% removal and its evolutionary significance?",o:["At intermediate herbivory (25%), overcompensation occurs because moderate tissue removal activates dormant meristems, increases photosynthetic rate, and triggers resource remobilization — making moderate herbivory potentially mutualistic; at high herbivory (75%), resource depletion prevents compensation","The 25% result above 100% indicates measurement error in the study design since compensation cannot physically exceed removal","Herbivory triggers systemic acquired resistance uniformly at all treatment levels, but only manifests as measurable biomass increase at the 25% removal level due to resource constraints","Plants allocate resources preferentially to reproduction over vegetative regrowth at all herbivory levels; the pattern reflects reproductive compensation, not vegetative overcompensation"],a:0,exp:"At 25% removal, dormant axillary meristems are activated, photosynthetic rate increases in remaining leaves (reduced self-shading), and stored carbon/nitrogen resources are mobilized — producing more regrowth than the tissue removed (110%). At 75%, resource depletion is too severe for full compensation.",why:"B is wrong — overcompensation (>100% compensation of removed tissue) is physiologically real and documented in multiple plant systems. C (systemic acquired resistance) is a pathogen defense pathway, not a growth compensation mechanism. D is unsupported speculation about reproductive allocation."},
+      {t:"A limnologist studied a eutrophic lake in the Indo-Gangetic Plain receiving heavy agricultural runoff: nitrate = 4.5 mg/L, phosphate = 0.8 mg/L. A massive Microcystis cyanobacterial bloom developed, reducing Secchi depth from 2.5 m to 0.3 m. Dissolved oxygen at 2 m depth dropped from 8.2 mg/L to 1.4 mg/L.\n\nWhich processes best explain the oxygen depletion at depth?",o:["High nitrate concentrations chemically bind dissolved oxygen molecules, directly removing them from the water column","Cyanobacterial surface blooms shade submerged algae and macrophytes, eliminating sub-surface photosynthesis; dead bloom biomass sinks and is decomposed by aerobic bacteria at depth, creating high biochemical oxygen demand (BOD) and hypolimnetic hypoxia","Phosphate at 0.8 mg/L triggers chemosynthetic bacteria that consume dissolved oxygen during sulfur oxidation","Cyanobacteria directly consume dissolved oxygen through aerobic respiration during nighttime metabolic activity at depth"],a:1,exp:"Cyanobacterial mat at surface reduces light penetration (0.3 m Secchi), shutting down photosynthesis below. Dead bloom biomass sinks and is mineralized by aerobic heterotrophs at 2 m depth, creating intense BOD. Dissolved oxygen falls from 8.2 to 1.4 mg/L — classic hypolimnetic hypoxia from eutrophication-driven organic matter loading.",why:"A is wrong — nitrate does not chemically bind O₂. C is wrong — phosphate does not trigger chemosynthetic S-oxidizing bacteria at 0.8 mg/L. D is partially true (cyanobacteria respire) but the primary mechanism is decomposition of sinking bloom biomass by heterotrophs."},
+      {t:"In a study of Darwin's finches (Geospiza fortis and G. fuliginosa), beak depth distributions on sympatric islands were bimodal (means: 9.2 mm and 11.8 mm), while on allopatric islands distributions overlapped broadly (means: 10.2 mm and 10.5 mm).\n\nThis pattern simultaneously demonstrates which two ecological concepts?",o:["Allee effect and competitive exclusion principle operating in combination","Founder effect and genetic drift causing morphological divergence independent of competition","Character displacement (morphological divergence driven by competition in sympatry) and niche partitioning (resource use separation reducing competitive overlap)","Ecological release (niche expansion in allopatry) as the sole mechanism, without evidence of competitive interaction in sympatry"],a:2,exp:"Beak depth divergence in sympatry (9.2 vs 11.8 mm bimodal) versus overlap in allopatry (10.2 vs 10.5 mm) = textbook character displacement. The beak size difference means different seed sizes are exploited, reducing dietary overlap = niche partitioning. Both concepts demonstrated simultaneously by the same data.",why:"A (Allee effect) relates to reduced fitness at low population density — irrelevant here. B (founder effect) is about colonization genetics, not competition-driven morphological divergence. D (ecological release) explains allopatric niche expansion but doesn't explain the sympatric divergence pattern."},
+      {t:"A biogeographer analyzed species richness across 12 major river basins in India: Western Ghats rivers averaged 82 freshwater fish species; Thar Desert rivers averaged 7 species. Species richness plotted against mean annual rainfall gave r² = 0.89.\n\nWhich of the following best explains this productivity-diversity relationship?",o:["The intermediate disturbance hypothesis — moderate rainfall regimes in central India support maximum diversity","Island biogeography theory — Western Ghats rivers function as islands of high rainfall surrounded by a dry landscape matrix","The energy-diversity hypothesis with solar radiation as the driver — arid areas have higher radiation and therefore higher primary production supporting more species","The species-energy hypothesis — higher precipitation drives greater primary productivity, supporting more individuals and species through increased resource availability and habitat structural complexity"],a:3,exp:"Strong correlation (r² = 0.89) between rainfall and species richness indicates energy/resource-mediated diversity. Higher rainfall → higher primary productivity → more individuals supported → more species can coexist (more ways to partition energy). This supports the species-energy hypothesis.",why:"A (IDH) is about disturbance, not productivity — and the pattern here is monotonic (wet = rich), not unimodal. B uses island biogeography incorrectly — rivers are not isolated islands. C is wrong — arid areas have LOWER primary production despite higher solar radiation (water is limiting)."},
+      {t:"Researchers studying wolf reintroduction to Yellowstone National Park documented: elk populations declined 40%; elk browsing in riparian areas dropped sharply; willows and aspens regenerated; beaver populations increased from 1 to 9 colonies; stream geomorphology changed from straight-channeled to meandering.\n\nThe change in stream geomorphology mediated through beaver activity is an example of which ecological concept?",o:["Keystone species effect and ecosystem engineering — wolves, as a keystone predator, triggered a trophic cascade that altered herbivore behavior, enabling ecosystem engineers (beavers) to physically modify the environment, demonstrating that single species can have disproportionate ecosystem-level impacts","Bottom-up control — increased willow and aspen primary production directly supported the entire food web, including beaver populations","Competitive exclusion — wolves excluded elk from riparian zones, releasing competitive pressure on willows and indirectly enabling beaver colonization","Metapopulation rescue effect — beaver colonies from adjacent habitats independently colonized restored riparian areas following willow recovery"],a:0,exp:"Wolves → behavioral change in elk (fear-induced avoidance of riparian zones) → willow/aspen regeneration → beaver colonization → dam construction → stream meandering. This is a trophic cascade culminating in ecosystem engineering. Wolves are keystone species: their effect is disproportionate to their biomass. Beavers as ecosystem engineers physically restructure the abiotic environment.",why:"B (bottom-up) would require willow production increasing first, before wolves — wrong causal direction. C (competitive exclusion) incorrectly frames the mechanism — wolves don't competitively exclude elk from riparian zones; they change elk behavior via predation risk. D (metapopulation rescue) is about demographic rescue, not ecosystem engineering."},
+      {t:"A conservation assessment found that India's 105 National Parks and Wildlife Sanctuaries cover approximately 5% of India's land area; 312 species are Critically Endangered; and 67% of Protected Areas are surrounded by heavily modified agricultural landscapes with no buffer zones.\n\nUsing island biogeography and conservation biology principles, which management intervention would most effectively reduce extinction risk?",o:["Increase the total number of Protected Areas from 105 to 200, each of smaller or equal size to maximize geographic coverage","Establish wildlife corridors and buffer zones to reduce isolation, and prioritize enlargement of existing Protected Areas in biodiversity hotspots — addressing both the area effect (reducing extinction rate) and the isolation effect (increasing immigration rate) simultaneously","Relocate all 312 Critically Endangered species to ex situ breeding programs until Protected Area expansion is complete","Convert all multiple-use zones within Protected Areas to strict core zones to reduce human disturbance intensity"],a:1,exp:"Creating more small reserves increases isolation effects and reduces per-reserve area — worsening both extinction rate and immigration rate. Island biogeography prescribes: larger area (lower extinction) + reduced isolation (higher immigration). Corridors address isolation; enlarging existing reserves addresses area. This resolves the SLOSS debate in favor of larger, connected reserves.",why:"A violates the SLOSS principle — one large reserve > several small reserves of equal total area for most species. C (ex situ programs) are last resorts; in situ conservation must be prioritized. D addresses disturbance but not the area and isolation effects critical for in situ conservation."},
+      {t:"A researcher measured NPP across four Indian ecosystem types: Tropical moist deciduous forest (Western Ghats) = 1,800 g/m²/year; Semi-arid thorn scrub (Rajasthan) = 250 g/m²/year; Mangrove estuary (Sundarbans) = 2,200 g/m²/year; Alpine meadow (Ladakh) = 120 g/m²/year. A student argued that temperature alone explains these differences.\n\nWhich best supports the counter-argument using the mangrove data?",o:["Alpine meadow productivity is low only because of temperature, independently confirming the temperature hypothesis","Semi-arid productivity is determined by rainfall limitation, not temperature — disproving the single-factor argument from a different data point","Mangrove productivity (2,200 g/m²/year) exceeds the Western Ghats forest (1,800 g/m²/year) despite comparable temperatures; the surplus is explained by tidal nutrient subsidies, high coastal light, and efficient carbon fixation — demonstrating that multiple abiotic factors interact, not temperature alone","Mangroves have warmer average temperatures than Western Ghats forests, actually confirming the temperature hypothesis rather than refuting it"],a:2,exp:"Sundarbans mangroves (2,200 g/m²/yr) exceed Western Ghats forests (1,800 g/m²/yr) despite similar tropical temperatures. The difference = tidal nutrient renewal (replenishing N, P every 6 hours), open coastal light environment, and efficient C₃ carbon fixation enhanced by CO₂ from decomposing litter. Multiple interacting factors, not temperature alone, determine productivity.",why:"A (alpine/temperature) actually confirms the temperature hypothesis rather than refuting it — wrong choice for counter-argument. B uses semi-arid/rainfall data, not the mangrove data as specified. D confirms rather than refutes the temperature hypothesis."},
+      {t:"An ecologist used the point-quarter method to estimate tree density in a tropical forest patch in Nagarhole, Karnataka. The average distance from random sampling points to the nearest tree was 2.8 m. Using the formula: Density = 1/(mean distance)² plants/m², what is the estimated tree density per hectare? (1 ha = 10,000 m²; 2.8² = 7.84)",o:["~500 trees/ha","~714 trees/ha","~357 trees/ha","~1,276 trees/ha"],a:3,exp:"Density = 1/(2.8²) = 1/7.84 = 0.1276 plants/m². Per hectare: 0.1276 × 10,000 = 1,276 trees/ha.",why:"~500 trees/ha corresponds to mean distance of 4.47 m (1/4.47² × 10,000 = 500). ~714 corresponds to mean distance of 3.75 m. ~357 corresponds to mean distance of 5.3 m. All use incorrect mean distances rather than the given 2.8 m."},
+      {t:"A study in the Thar Desert of Rajasthan documented that beneath Prosopis cineraria (Khejri) trees, soil moisture was 18% higher, organic carbon 2.3× higher, nitrogen 1.8× higher, and annual plant species richness was 12 species compared to 4 species in open areas.\n\nThis pattern illustrates which ecological interaction and how does it relate to succession theory?",o:["Facilitation — Prosopis cineraria acts as a nurse plant, ameliorating harsh abiotic conditions and enabling colonization by species that could not establish in open desert, paralleling the facilitation stage of early succession where pioneers create hospitable microhabitats","Competitive exclusion — Prosopis roots release allelopathic compounds that inhibit fast-growing competitor species while permitting slow-growing specialist plants","Amensalism — open-area species are negatively affected by the dense shade cast by the Prosopis canopy without any benefit to the tree","Mutualism — Prosopis and the 12 annual plant species have co-evolved obligate dependencies requiring each other's presence for survival"],a:0,exp:"Prosopis cineraria reduces soil temperature extremes, adds nitrogen through fixation and litter, increases organic carbon, and physically intercepts wind-blown sand — classic nurse plant facilitation. This creates a microhabitat enabling colonization by species intolerant of open desert conditions, directly paralleling facilitation mechanisms in early succession.",why:"B is wrong — allelopathy would REDUCE, not increase species richness beneath the tree. C (amensalism) implies harm with no benefit — but the increased richness shows a positive effect. D (mutualism) requires obligate dependency — but the annual plants can exist elsewhere without Prosopis."},
+      {t:"In a biodiversity assessment of the Andaman Islands, researchers found 220 endemic plant species out of 1,100 total species. Using the species-area relationship (S₂/S₁ = (A₂/A₁)ᶻ, z = 0.30 for oceanic islands), they predicted species loss if 50% of forest area was converted to agriculture.\n\nIf current S = 1,100 and area is halved, what is the predicted species richness? (Use: 0.5^0.30 = 0.812)",o:["~770 species","~893 species","~550 species","~1,045 species"],a:1,exp:"S₂ = S₁ × (A₂/A₁)^0.30 = 1,100 × (0.5)^0.30 = 1,100 × 0.812 ≈ 893 species. Note: halving the area does NOT halve species richness — only ~19% is lost, demonstrating why habitat preservation is far more efficient than restoration.",why:"~770 species = 1,100 × 0.70 (assumes 30% loss from 50% habitat — uses wrong exponent). ~550 species = 1,100 × 0.5 (assumes area halving = species halving — ignores z). ~1,045 species uses 0.95 multiplier (too small a z value)."},
+      {t:"A multiyear study of a Nilgiri Hills Biosphere Reserve documented: core zone — 45 large mammal species, stable over 10 years; buffer zone — 32 species; transition zone — 18 species, declining 22% over 10 years. The core zone was connected to two other reserves via forested corridors.\n\nIntegrating conservation biology and island biogeography, which management strategy would most effectively stabilize species richness in the transition zone?",o:["Convert the entire transition zone immediately to buffer zone status by excluding all human activities","Introduce apex predators into the transition zone to regulate herbivore density and allow native vegetation recovery","Implement community-based conservation that maintains sustainable resource use while restoring native vegetation patches within the transition zone as stepping stones — reducing effective isolation, increasing immigration from the buffer zone, and combining landscape connectivity with local biodiversity management","Reduce the core zone boundary inward to expand the buffer zone area, distributing protection at lower intensity across a larger landscape"],a:2,exp:"The transition zone is effectively an island isolated from the core by the buffer zone. Community-based conservation (CBC) maintains local livelihoods (reducing opposition) while native vegetation patches act as stepping stones — intermediate habitats that reduce effective isolation and facilitate immigration of species from the buffer zone, addressing both extinction (local habitat quality) and immigration (connectivity) components.",why:"A (immediate exclusion) would generate conflict with local communities and is impractical — and doesn't address connectivity. B (apex predator introduction) addresses trophic regulation but not the primary issue of isolation and species turnover. D (reducing core zone) would harm the richest zone and reduce the source population quality."}
+    ]
+  }
+];
+
+let curSec=0, curQ=0;
+let states=SECTIONS.map(s=>s.qs.map(()=>({sel:null,marked:false,visited:false})));
+let timerSecs=3*3600, timerInterval=null, startTime=null;
+
+// ══════════════════════════════════════════
+// EXAM LOGIC
+// ══════════════════════════════════════════
+function startExam(){
+  document.getElementById('screen-landing').style.display='none';
+  document.getElementById('screen-exam').classList.add('active');
+  document.getElementById('screen-exam').style.display='flex';
+  document.getElementById('tb-cand').textContent = (candidateName||'Candidate') + ' · ' + (candidateCode||'');
+  // Set watermark with candidate name + code
+  // Build tiled watermark overlay
+  const wmContainer = document.createElement('div');
+  wmContainer.className = 'wm-overlay';
+  wmContainer.id = 'wm-overlay';
+  const wmText = (candidateName||'') + '  ·  ' + (candidateCode||'') + '  ·  SPACEMAN ACADEMY';
+  const rows = 12;
+  const startY = -60;
+  for (let i = 0; i < rows; i++) {
+    const row = document.createElement('div');
+    row.className = 'wm-row';
+    row.style.marginTop = (i === 0 ? startY + 'px' : '0');
+    for (let j = 0; j < 6; j++) {
+      const sp = document.createElement('span');
+      sp.textContent = wmText;
+      row.appendChild(sp);
+    }
+    wmContainer.appendChild(row);
+  }
+  const examScr = document.getElementById('screen-exam');
+  if (examScr) examScr.appendChild(wmContainer);
+  startTime=new Date();
+  states[0][0].visited=true;
+  render();
+  timerInterval=setInterval(tickTimer,1000);
+  examEndTime = Date.now() + 50*60*1000; // 50 minutes
+  initMonitoring();
+}
+
+function tickTimer(){
+  if(!examEndTime) return;
+  const remaining = examEndTime - Date.now();
+  if(remaining<=0){
+    clearInterval(timerInterval);
+    showAlertModal("⏱ Time is up! Test auto-submitted.");
+    setTimeout(doSubmit,1200);
+    return;
+  }
+  const totalSecs = Math.floor(remaining/1000);
+  const mm = String(Math.floor(totalSecs/60)).padStart(2,'0');
+  const ss = String(totalSecs%60).padStart(2,'0');
+  const el=document.getElementById('timer');
+  if(el){
+    el.textContent=mm+':'+ss;
+    el.className='tmr'+(remaining<300000?' warn':'');
+  }
+}
+
+function switchSection(sec){
+  syncCurrent();
+  curSec=sec;curQ=0;
+  if(!states[curSec][0].visited) states[curSec][0].visited=true;
+  document.querySelectorAll('.stab').forEach((t,i)=>t.classList.toggle('active',i===sec));
+  const ptEl=document.getElementById('palette-title'); if(ptEl) ptEl.textContent='Palette — '+SECTIONS[sec].name;
+  render();
+}
+
+function goTo(q){syncCurrent();curQ=q;states[curSec][q].visited=true;render();}
+
+function syncCurrent(){
+  const sel=document.querySelector('.opt.sel');
+  if(sel) states[curSec][curQ].sel=parseInt(sel.dataset.idx);
+}
+
+function selectOpt(idx){
+  document.querySelectorAll('.opt').forEach(o=>o.classList.remove('sel'));
+  document.querySelectorAll('.opt')[idx].classList.add('sel');
+  states[curSec][curQ].sel=idx;
+  states[curSec][curQ].visited=true;
+  updatePalette();updateStats();updateLiveScore();
+}
+
+function saveNext(){syncCurrent();const n=curQ+1;if(n<SECTIONS[curSec].qs.length){curQ=n;states[curSec][curQ].visited=true;render();}else if(curSec<SECTIONS.length-1){switchSection(curSec+1);}else{confirmSubmit();}}
+function markReview(){syncCurrent();states[curSec][curQ].marked=!states[curSec][curQ].marked;render();}
+function clearResp(){states[curSec][curQ].sel=null;document.querySelectorAll('.opt').forEach(o=>o.classList.remove('sel'));updatePalette();updateStats();updateLiveScore();}
+
+function render(){
+  const q=SECTIONS[curSec].qs[curQ];
+  const s=states[curSec][curQ];
+  const S=SECTIONS[curSec];
+  const oh=q.o.map((o,i)=>`<div class="opt${s.sel===i?' sel':''}" onclick="selectOpt(${i})" data-idx="${i}"><span class="okey">${'ABCD'[i]}</span><span>${o}</span></div>`).join('');
+  const total=SECTIONS[curSec].qs.length;
+  document.getElementById('qpanel').innerHTML=`
+    <div class="qmeta">
+      <div class="qnum-tag"><span>${S.name} — Q${curQ+1}</span> of ${total} &nbsp;·&nbsp; ${S.name==='Part C'?'Attempt any 25':'Part B'==='Part B'?'Attempt any 35':''}</div>
+      <div class="marks-tags">
+        <div class="mtag mtag-pos">+${S.qmark} correct</div>
+        <div class="mtag mtag-neg">−${S.neg} wrong</div>
+        ${s.marked?'<div class="mtag mtag-mrk">Marked for review</div>':''}
+      </div>
+    </div>
+    <div class="qtxt">${q.t}</div>
+    <div class="opts">${oh}</div>
+    <div class="qactions">
+      <button class="qbtn qbtn-save" onclick="saveNext()">Save &amp; Next</button>
+      <button class="qbtn qbtn-mark" onclick="markReview()">${s.marked?'Unmark':'Mark for Review'}</button>
+      <button class="qbtn qbtn-clr" onclick="clearResp()">Clear</button>
+      ${curQ>0?'<button class="qbtn qbtn-prev" onclick="goTo(curQ-1)">‹ Prev</button>':''}
+      ${curQ<total-1?'<button class="qbtn qbtn-next" onclick="saveNext()">Next ›</button>':curSec===0?'<button class="qbtn qbtn-move" onclick="moveToPartC()">Move to Part C →</button>':'<button class="qbtn qbtn-submit" onclick="confirmSubmit()">Submit Test</button>'}
+    </div>`;
+
+  // progress bar: overall
+  let done=0,total_all=0;
+  SECTIONS.forEach((sec,si)=>{total_all+=sec.qs.length;states[si].forEach(st=>{if(st.sel!==null||st.marked)done++;});});
+  document.getElementById('pbar').style.width=Math.round(done/total_all*100)+'%';
+
+  updatePalette();updateStats();updateLiveScore();
+}
+
+function updatePalette(){
+  const sec=SECTIONS[curSec];
+  document.getElementById('palette').innerHTML=sec.qs.map((q,i)=>{
+    const s=states[curSec][i];
+    let c='pc-unv';
+    if(i===curQ)c='pc-cur';
+    else if(s.marked)c='pc-mrk';
+    else if(s.sel!==null)c='pc-ans';
+    else if(s.visited)c='pc-vis';
+    return `<div class="pcell ${c}" onclick="goTo(${i})">${i+1}</div>`;
+  }).join('');
+}
+
+function updateStats(){
+  let ans=0,una=0,mrk=0,unv=0;
+  SECTIONS.forEach((sec,si)=>sec.qs.forEach((q,qi)=>{
+    const s=states[si][qi];
+    if(s.marked)mrk++;
+    else if(s.sel!==null)ans++;
+    else if(s.visited)una++;
+    else unv++;
+  }));
+  document.getElementById('st-ans').textContent=ans;
+  document.getElementById('st-una').textContent=una+mrk;
+  document.getElementById('st-mrk').textContent=mrk;
+  document.getElementById('st-unv').textContent=unv;
+}
+
+function updateLiveScore(){
+  let score=0;
+  SECTIONS.forEach((sec,si)=>sec.qs.forEach((q,qi)=>{
+    const s=states[si][qi];
+    if(s.sel===null)return;
+    score+=s.sel===q.a?sec.qmark:-sec.neg;
+  }));
+  /* live-score removed — guarded */
+}
+
+
+function moveToPartC(){
+  syncCurrent();
+  showAlertModal("✅ Part B saved! Moving to Part C now.");
+  setTimeout(()=>switchSection(1), 800);
+}
+
+function confirmSubmit(){
+  syncCurrent();
+  if(confirm('Are you sure you want to submit the full test? This action cannot be undone.')) doSubmit();
+}
+
+function doSubmit(){
+  markCodeUsed(candidateCode);
+  clearInterval(timerInterval);
+  document.getElementById('screen-exam').style.display='none';
+  document.getElementById('screen-exam').classList.remove('active');
+  document.getElementById('screen-result').style.display='block';
+  buildResult();
+  setTimeout(buildReview, 100);
+}
+
+function buildResult(){
+  const elapsed = startTime ? Math.round((new Date() - startTime) / 1000) : 0;
+  const hh = String(Math.floor(elapsed / 3600)).padStart(2,'0');
+  const mm = String(Math.floor((elapsed % 3600) / 60)).padStart(2,'0');
+  const ss = String(elapsed % 60).padStart(2,'0');
+
+  // ── ACCURATE SCORING ──────────────────────────────────────────────────
+  // For each section, only the first maxAttempt answered questions count.
+  // Questions answered beyond the limit are ignored (shouldn't happen due
+  // to UI blocking, but we guard here too for 100% accuracy).
+  // Marking: +qmark for correct, -neg for wrong, 0 for skipped/unattempted.
+  // ─────────────────────────────────────────────────────────────────────
+  let totalScore = 0, totalCorrect = 0, totalWrong = 0, totalAttempted = 0;
+
+  const secData = SECTIONS.map((sec, si) => {
+    let correct = 0, wrong = 0, skipped = 0, rawScore = 0, attempted = 0;
+
+    sec.qs.forEach((q, qi) => {
+      const s = states[si][qi];
+      if (s.sel === null) {
+        skipped++;
+        return;
+      }
+      // Only count up to maxAttempt answered questions
+      if (attempted >= sec.maxAttempt) return;
+      attempted++;
+      if (s.sel === q.a) {
+        correct++;
+        rawScore += sec.qmark;
+      } else {
+        wrong++;
+        rawScore -= sec.neg;
+      }
+    });
+
+    // Round to 2 decimal places to avoid floating point drift
+    const score = Math.round(rawScore * 100) / 100;
+
+    totalScore  += score;
+    totalCorrect += correct;
+    totalWrong   += wrong;
+    totalAttempted += attempted;
+
+    return {
+      name: sec.name,
+      correct,
+      wrong,
+      skipped,
+      attempted,
+      score,
+      max: sec.max,
+      maxAttempt: sec.maxAttempt,
+      qmark: sec.qmark,
+      neg: sec.neg
+    };
+  });
+
+  // Final total rounded to 2dp
+  totalScore = Math.round(totalScore * 100) / 100;
+
+  // ── UPDATE RESULT META ────────────────────────────────────────────────
+  const rmEl = document.getElementById('result-meta');
+  if (rmEl) rmEl.textContent = (candidateName||'') + ' · ' + (candidateCode||'') + ' · Time: ' + hh+':'+mm+':'+ss;
+
+  // ── SCORE HERO ────────────────────────────────────────────────────────
+  document.getElementById('score-hero').innerHTML = `
+    <div class="sh-item">
+      <div class="sh-val">${totalScore}</div>
+      <div style="color:rgba(255,255,255,.5);font-size:12px;font-family:'DM Mono',monospace;margin-top:4px;">Total Score / 200</div>
+    </div>
+    <div class="sh-item">
+      <div class="sh-val" style="color:#6ee7a0">${totalCorrect}</div>
+      <div style="color:rgba(255,255,255,.5);font-size:12px;font-family:'DM Mono',monospace;margin-top:4px;">Correct</div>
+    </div>
+    <div class="sh-item">
+      <div class="sh-val" style="color:#f87171">${totalWrong}</div>
+      <div style="color:rgba(255,255,255,.5);font-size:12px;font-family:'DM Mono',monospace;margin-top:4px;">Wrong</div>
+    </div>
+    <div class="sh-item">
+      <div class="sh-val" style="color:rgba(255,255,255,.45)">${totalAttempted}</div>
+      <div style="color:rgba(255,255,255,.5);font-size:12px;font-family:'DM Mono',monospace;margin-top:4px;">Attempted</div>
+    </div>`;
+
+  // ── SECTION BREAKDOWN ─────────────────────────────────────────────────
+  document.getElementById('section-results').innerHTML = secData.map(sd => `
+    <div class="sr-card">
+      <h3>${sd.name}</h3>
+      <div class="sr-row"><span>Attempted</span><span>${sd.attempted} / ${sd.maxAttempt}</span></div>
+      <div class="sr-row"><span>Correct</span><span style="color:var(--green)">${sd.correct}</span></div>
+      <div class="sr-row"><span>Wrong</span><span style="color:var(--red)">${sd.wrong}</span></div>
+      <div class="sr-row"><span>Skipped</span><span style="color:var(--txt3)">${sd.skipped}</span></div>
+      <div class="sr-row"><span>Marking</span><span>+${sd.qmark} / −${sd.neg}</span></div>
+      <div class="sr-row"><span>Section Score</span><span>${sd.score} / ${sd.max}</span></div>
+    </div>`).join('');
+
+  // ── VIOLATION + ANALYSIS CARDS ────────────────────────────────────────
+  buildVioCard();
+  buildAnalysisCard(secData, totalScore);
+
+  // ── SYNC TO GOOGLE SHEETS ─────────────────────────────────────────────
+  sendToSheet(secData, totalScore, totalCorrect, totalWrong, totalAttempted);
+}
+
+// restartExam removed — one submission per code
+
+// goToLanding removed — one submission per code
+</script>
+
+<!-- ═══════════ WARNING POPUP ═══════════ -->
+<div id="warning-overlay">
+  <div class="warning-box">
+    <div class="warning-icon" id="warn-icon">⚠️</div>
+    <div class="warning-title" id="warn-title">Violation Detected</div>
+    <div class="warning-msg" id="warn-msg"></div>
+    <div class="warning-count" id="warn-count"></div>
+    <button class="warning-btn" onclick="closeWarning()">I Understand</button>
+  </div>
+</div>
+<!-- ═══════════ ALERT MODAL ═══════════ -->
+<div id="alert-overlay">
+  <div class="alert-box">
+    <p id="alert-msg"></p>
+    <button class="alert-btn" onclick="closeAlert()">OK</button>
+  </div>
+</div>
+
+</body>
+</html>
